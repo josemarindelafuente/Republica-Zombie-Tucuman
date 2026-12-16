@@ -1,0 +1,24 @@
+# Caché de Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Paquetes generados por pack.py
+/Republica-Zombie.html
+/Republica-Zombie.zip
+
+# Capturas, muestras y copias de pruebas
+/menu.jpg
+/game.jpg
+/Desarrollo/*.jpg
+/Desarrollo/*.wav
+/Desarrollo/*.zip
+
+# Temporales del sistema y del editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
+*.swp
+*~

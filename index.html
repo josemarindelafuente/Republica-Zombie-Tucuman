@@ -1,0 +1,77 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>República Zombie - Con lechuga, tomate y mucho picante</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f0d;color:#f4efdc;font:600 15px "Segoe UI",sans-serif;overflow:hidden;user-select:none}canvas,#shade,#menu,#hud,#blood{position:absolute;inset:0;width:100%;height:100%}
+#shade{background:radial-gradient(ellipse,#0000 40%,#1009098c),repeating-linear-gradient(#0000 0 3px,#00000008 3px 4px);pointer-events:none}
+#menu{background:linear-gradient(90deg,#090e0ff7,#080d0fd1 25%,transparent 66%);padding:6vh 6vw;display:flex;flex-direction:column;justify-content:space-between}
+header,footer,.row{display:flex;align-items:center;gap:16px}header,footer,.mono,button{font:bold 12px Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+header b{font:24px Impact;letter-spacing:4px}i{color:#ff6232;font-style:normal}header i{display:inline-block;background:repeating-linear-gradient(90deg,#ff612b 0 8px,transparent 8px 12px);width:32px;height:25px;transform:skew(-23deg)}
+header span,footer a{margin-left:auto;color:#eadfcfab;text-decoration:none;letter-spacing:1px}
+h1{font:clamp(68px,16vh,14vw)/.91 Impact,'Arial Black',sans-serif;letter-spacing:-.025em;margin:2.5vh 0;color:transparent;background:repeating-linear-gradient(174deg,#f7efdc 0 10px,#dbd1bd 11px,#f7efdc 12px 19px);background-clip:text}h1 em{font-style:normal;color:#ff5b27}p{color:#d2cec4;line-height:1.6;max-width:380px;margin:2vh 0 4vh;font-weight:400;font-size:clamp(14px,2vh,19px)}
+button{background:#ff602c;color:#160f0b;border:0;padding:18px 25px;cursor:pointer;font-size:14px;letter-spacing:1px}button:hover{background:#ff9d66}button+button{background:#1119;color:#eee;border:1px solid #ffffff50}button+button:hover{background:#514335}
+footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px}#help{position:absolute;background:#111717f7;top:50%;left:50%;transform:translate(-50%,-50%);width:min(430px,95%);padding:32px;line-height:2.3;border-top:3px solid coral}#help button{width:100%;margin-top:20px}
+[hidden]{display:none!important}#hud{pointer-events:none;text-shadow:1px 2px 4px #000}#top,#stats,#mission,#aim,#msg,#arrow{position:absolute}#top{top:5%;left:4%}#mission{top:5%;right:4%;text-align:right}#stats{bottom:6%;left:4%;width:92%;display:flex;justify-content:space-between;align-items:end}strong{font:38px Impact;letter-spacing:1px}#bar{height:6px;background:#ff6232;margin-top:5px}#aim,#arrow,#msg{top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px}#arrow{top:10%;font-size:32px;color:#ffd387}#msg{top:68%;font-size:16px}#blood{box-shadow:inset 0 0 20vh 6vh #a0180a;opacity:0}small{font-size:12px}#load{position:absolute;top:48%;left:40%}
+#visita{position:absolute;inset:0;padding:3vh 4vw;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0f192699,transparent 18% 77%,#101719c9)}
+#visita section{display:flex;align-items:center;gap:12px}#visita button{padding:12px 16px}#visita select{font:600 16px "Segoe UI";border:1px solid #fff7;background:#191e20e6;color:white;padding:9px;width:min(47vw,435px)}
+#via{background:#151e21e6;padding:13px 18px;border-left:4px solid #ff602c}#detalle{text-shadow:0 1px 5px #000;font-size:15px}#pos,#volver{margin-left:auto}#pos{text-align:right}#visita small{display:block;color:#eee;padding-top:5px;font-weight:400}
+#cotas{position:absolute;inset:0;pointer-events:none}#medir{padding:11px 15px;font-size:12px;background:#112127bf;color:white;border:1px solid #ffffff80}
+#medir[aria-pressed=true]{background:#ff602c;color:#17110e}
+.cota{position:absolute;border-top:2px solid #ffc692;border-inline:2px solid #ffc692;height:8px;text-align:center;filter:drop-shadow(0 1px 2px #0009)}
+.cota span{display:inline-block;background:#191b1ce6;color:#ffddb4;font:600 12px Consolas,monospace;white-space:nowrap;padding:3px 6px;transform:translateY(6px);cursor:pointer;pointer-events:auto}
+.cota span:hover{color:white;background:#bd4110}
+#visita>section,#visita>div:last-child{position:relative}
+#street{font:700 13px "Segoe UI",sans-serif;color:#fff6ec;text-decoration:none;padding:11px 15px;background:#162329e6;border:1px solid #c8d6dc88;white-space:nowrap}
+#visita #medir:disabled{background:#142025aa;color:#ddd9;cursor:default}#street:hover,#pie[aria-pressed=true]{background:#ff602c;color:#151515}
+#visita #pie{font-size:12px}
+@media(max-width:840px){#visita section{gap:5px;flex-wrap:wrap}#visita #pie,#visita button,#via,#street{font-size:11px;padding:9px;letter-spacing:0}}
+#mezcla{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin-top:2.4vh;font:600 13px "Segoe UI";color:#fff2e3}
+#mezcla label{display:grid;grid-template-columns:auto auto;gap:4px;align-items:center}
+#mezcla output{text-align:right;font:12px Consolas;color:#ffbb8b}
+#mezcla input{grid-column:1/3;width:138px;margin:0;accent-color:#ff703a;cursor:pointer}
+#mute{font-size:11px;padding:10px;background:#10181bbf;color:#fff2e3;border:1px solid #fff5}
+#mute:hover,#mute[aria-pressed=true]{border-color:coral;color:coral}
+#sinAudio{position:absolute;top:16%;left:4%;color:#ffc6a6}
+@media(max-height:590px){#menu{padding:3vh 5vw;overflow:auto}#mezcla{margin:10px 0}h1{font-size:13vh}p{margin:1vh 0}}
+#desc{margin-bottom:1vh}
+#credito{font-size:14px;font-weight:400;color:#e3dcd3;line-height:1.5;margin-bottom:2.4vh}
+#credito b{color:#fff5e8}#credito a{color:#ffab80;text-underline-offset:3px}
+#credito a:hover,#credito a:focus-visible{color:white}
+#version{position:absolute;left:0;top:100%;margin-top:6px;color:#eee5d9;font:600 12px Consolas,monospace;letter-spacing:1px}
+#stats{bottom:max(6%,30px)}
+#menu{overflow:auto}
+@media(max-height:710px){#menu{padding-block:3.5vh}h1{margin:1.8vh 0}#credito{margin-bottom:1.8vh}}
+#visita #pines{position:absolute;inset:0;pointer-events:none}
+#pines a,#mapaCerca a{display:flex;align-items:center;justify-content:center;color:#fff3de;background:#11191cba;border:1px solid #ffebd366;text-decoration:none;pointer-events:auto}
+#pines a{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;opacity:.76}
+#pines a:is(:hover,:focus-visible){opacity:1;background:#9d3514;z-index:2}
+#pines a:is(:hover,:focus-visible)::after{content:attr(data-nombre);position:absolute;bottom:28px;white-space:nowrap;background:#141a1ef5;color:white;font-size:12px;padding:5px 9px;border-radius:3px}
+#mapaCerca{position:absolute;top:60%;left:50%;transform:translateX(-50%)}
+#mapaCerca a{gap:5px;border-radius:12px;padding:3px 9px;font:12px "Segoe UI",sans-serif}
+#mapaCerca svg{width:11px;height:13px}
+#title:has(span){font-size:min(14vh,11vw);text-transform:uppercase;line-height:1.02}
+#title:has(span) em{display:block}
+#title span{display:block;color:#ffe0ad;font:italic 700 clamp(16px,2.7vh,26px)/1.25 "Segoe UI",sans-serif;letter-spacing:0;text-transform:none;margin-top:1vh;text-shadow:0 1px 5px #000}
+@media(max-width:650px){#title:has(span){font-size:min(14vh,15vw)}#menu{background-color:#0005}.row,footer{flex-wrap:wrap;gap:8px}.row button{padding:12px;font-size:12px}#mezcla{gap:10px;margin-bottom:12px}#mezcla input{width:115px}header span{font-size:10px}}
+@media(max-height:590px){#title:has(span){font-size:min(11vh,12vw)}}
+#movil{max-width:415px;margin:0 0 1.2vh;padding-left:10px;border-left:2px solid #ff602c;font:500 14px/1.4 "Segoe UI",sans-serif;color:#fff1de;text-shadow:0 1px 4px #000}
+#movil b{color:#ffab80}
+@media(max-height:710px){#title:has(span){font-size:min(12vh,11vw)}#mezcla{margin-top:1.5vh}}
+</style><body>
+<div id="load">Preparando la plaza…</div><div id="shade"></div>
+<div id="hud" hidden><div id="sinAudio" class="mono" hidden>Sin audio · M</div><div id="mapaCerca" hidden></div><div id="blood"></div><div id="top" class="mono"></div><div id="mission"></div><div id="arrow">↑</div><div id="aim">+</div><div id="msg"></div><div id="stats"><div style="width:180px"><strong id="hp"></strong> &nbsp; SALUD<div id="bar"></div><small id="version">Versión 1.0</small></div><div id="ammo"></div></div></div>
+<section id="menu" hidden><header><i></i><b>JMDF</b><span>26°49′50″ S &nbsp; 65°12′14″ O</span></header>
+<main><div class="mono"><i>◆ &nbsp; SAN MIGUEL DE TUCUMÁN</i> &nbsp; / &nbsp; ARGENTINA</div>
+<h1 id="title">República <em>Zombie</em><span> - Con lechuga, tomate y mucho picante</span></h1>
+<div class="mono">PLAZA INDEPENDENCIA</div>
+<p id="desc">Sobreviví a tres oleadas de infectados y escapá por Congreso hasta la Casa Histórica.</p>
+<div id="movil"><b>Próximamente</b> estará la versión móvil para todos los changos desesperados.</div>
+<div id="credito">Juego realizado por <b>José Marin de la Fuente</b><br><a href="https://www.marindelafuente.com.ar/" target="_blank" rel="noopener noreferrer">www.marindelafuente.com.ar</a></div>
+<div class="row"><button id="play">JUGAR &nbsp; ⟶</button><button id="keys">Controles</button><button id="tour">Ver fachadas</button></div>
+<div id="mezcla"><label>Volumen <output id="volumenValor"></output><input id="volumen" type="range" min="0" max="100" aria-label="Volumen general"></label>
+<label>Ambiente <output id="ambienteValor"></output><input id="ambiente" type="range" min="0" max="100" aria-label="Volumen ambiental"></label>
+<button id="mute" aria-pressed="false">Silenciar · M</button></div></main>
+<footer>01 &nbsp; / &nbsp; SUPERVIVENCIA &nbsp; • &nbsp; UN JUGADOR<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">DGC Tucumán · © OpenStreetMap contributors</a></footer>
+<div id="help" hidden><b class="mono"><i>CONTROLES</i></b><br>W A S D &nbsp; · &nbsp; Desplazarte<br>Mouse &nbsp; · &nbsp; Mirar y apuntar<br>Clic izquierdo &nbsp; · &nbsp; Disparar<br>R &nbsp; · &nbsp; Recargar energía<br>Shift &nbsp; · &nbsp; Correr<br>G &nbsp; · &nbsp; Abrir local en Google Maps<br>Esc &nbsp; · &nbsp; Pausa<br>La flecha indica el infectado más cercano o la ruta de evacuación. <button id="closeHelp">Volver</button></div></section>
+<div id="visita" hidden><div id="pines"></div><div id="cotas"></div>
+<section><b id="via" class="mono"></b><button id="medir" aria-pressed="true">Medidas</button><button id="pie" aria-pressed="false">A pie</button><a id="street" target="_blank" rel="noopener noreferrer" title="Abrir panorama de referencia en Google Maps">Google Street View ↗</a><button id="volver">Volver al menú</button></section>
+<div><section><button id="prev" aria-label="Anterior">←</button><select id="elegir" aria-label="Elegir fachada"></select><button id="next" aria-label="Siguiente">→</button><span class="mono" id="pos"></span></section><div id="detalle" style="margin-top:12px"></div><small>Catastro de Tucumán · Alturas estimadas · Las imágenes de Street View son de distintas fechas</small></div></div>
+<script src="three.min.js"></script><script src="plano.js"></script><script src="frentes.js"></script><script src="arquitectura.js"></script><script src="sonido.js"></script><script src="juego.js"></script><script src="mapas.js"></script><script src="visita.js"></script></body></html>

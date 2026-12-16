@@ -1,0 +1,54 @@
+República Zombie - Con lechuga, tomate y mucho picante • Plaza Independencia | Edición con fachadas por parcela
+
+JUGAR
+Abrí index.html después de extraer el ZIP. También se puede abrir directamente Republica-Zombie.html, la versión autónoma. Chrome o Edge para PC con WebGL, teclado y mouse. No necesita Internet.
+
+WASD para moverte, mouse para apuntar, clic izquierdo para disparar, Shift para correr, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hacia el portal azul de la Casa Histórica. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
+
+SONIDO
+El audio se genera localmente al jugar. M silencia o reactiva la mezcla. En el menú y en pausa se pueden ajustar Volumen y Ambiente. El segundo control regula el viento, el fondo grave, las campanas y el fuego. Con auriculares se aprecia la ubicación de los infectados y los incendios. El navegador guarda los ajustes si permite almacenamiento local.
+
+VER FACHADAS
+Desde el menú, elegí Ver fachadas. Usá las flechas laterales o la lista para elegir calle y frente. Tocá una medida en la panorámica para ver el inmueble. El botón Medidas muestra u oculta las cotas. Dentro de un frente, A pie acerca la cámara a las vidrieras y oculta las cotas. Google Street View abre el panorama cercano en otra pestaña. Solo ese enlace requiere conexión. Esc vuelve al menú. El visor usa las mallas de la partida con iluminación uniforme y oculta la vegetación, los personajes y la vereda opuesta para que puedas comparar los frentes.
+
+LOCALES EN GOOGLE MAPS
+En Ver fachadas, elegí un inmueble y pulsá el pequeño marcador del local. En la partida mirá el frente de cerca y presioná G cuando aparezca su nombre. Se pausa la partida y se abre Google Maps en otra pestaña o ventana. Solo se necesita Internet para abrir el destino.
+Los enlaces buscan el comercio por nombre y dirección cuando hay referencias suficientes. En los otros casos indican la ubicación aproximada del frente según el parcelario. Los carteles pueden ser históricos y la ficha actual puede diferir. Las referencias se editan en mapas.js.
+
+ALCANCE Y MEDIDAS
+El mapa usa un metro por unidad. Los extremos de cada tramo de Frentes.csv y frentes.js proceden del parcelario de la Dirección General de Catastro de Tucumán. Se proyectaron las coordenadas en un plano local con origen en el centroide de la plaza (aprox. -26.8304363, -65.2038438), X hacia Laprida y Z hacia 24 de Septiembre. La rotación es de 12,5°. La distancia entre los extremos es la cuerda del frente proyectado. Una ochava puede prolongarlo por otra calle. Las cotas del visor se redondean a un decimal y los datos son orientativos, sin precisión de mensura.
+
+Se incluyeron 30 tramos frente a la plaza (9 San Martín, 8 Laprida, 9 sobre 24 de Septiembre y 4 sobre 25 de Mayo). En Congreso hay 28 tramos hasta el museo, incluido el lateral de la Catedral. En total se modelaron 58 frentes principales de 57 padrones. No se cuenta dos veces el mismo padrón de la Catedral en el total de parcelas. Los cruces, retornos, ochavas y construcciones de fondo tras las barricadas se representan aparte.
+
+La parcela describe un terreno y puede contener varios locales, espacios abiertos o más de una construcción. Los conteos son de tramos parcelarios, sin garantía de coincidir con el número actual de edificios, casas o locales independientes. El ancho de la fachada efectivamente construida puede diferir cuando existen patios, retiros, ochavas o frentes quebrados. El juego utiliza las longitudes sin redondear entre los vértices locales. Las pequeñas irregularidades se simplificaron, especialmente en Congreso 100 y Crisóstomo Álvarez. La columna de altura indica la escala vertical artística de referencia, que puede excluir remates. Las alturas son estimaciones basadas en los pisos, las fotos y la capa de construcciones disponible, incompleta en algunos lotes. Los usos y carteles pueden corresponder a épocas distintas.
+
+En Frentes.csv, “Modelo de referencia” indica que se usaron vistas o descripciones específicas del edificio. “Interpretación” indica menor certeza de diseño o uso. Fachadas, comercios, arbolado y mobiliario se interpretaron en 3D. La destrucción, el fuego, las barricadas y los infectados son ficticios. El visor y la partida se limitan a exteriores.
+
+COMPARACIÓN CON STREET VIEW
+Se revisaron panoramas de Google Maps mediante sus vistas previas a lo largo de las cuatro calles y en ambas veredas de las dos cuadras de Congreso. Los enlaces por frente están en el visor y en Frentes.csv. Algunos encuadres abarcan varios padrones. La fecha varía, especialmente en las peatonales. Google puede reemplazar una vista o cambiar el encuadre.
+Los colores del juego cambian con la luz del atardecer. El visor ofrece luz diurna. Los carteles, las persianas, los interiores y las partes ocultas por árboles o vehículos son reconstrucciones artísticas. No se incorporaron imágenes de Google. Se conserva el límite jugable en la vereda incluso donde hay jardines y puertas abiertas.
+
+FUENTES DE REFERENCIA
+Ubicaciones solicitadas
+https://maps.app.goo.gl/aTd9Jacz7ZQfFEZ3A
+https://maps.app.goo.gl/1j5Q79PSGCjPd1E2A
+
+Dirección General de Catastro de Tucumán. Visor público y cartografía WFS, capas dgct:parcelas y dgct:edificios, consultadas el 15 de diciembre de 2026.
+https://aplicaciones.catastrotucuman.gov.ar/publicmap.html
+https://catastrotucuman.gov.ar/gestiones/servicio-wms-wfs/
+https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wfs?service=WFS&request=GetCapabilities
+
+Padrón y ubicación de edificios patrimoniales, Legislatura de Tucumán
+https://app2.legislaturadetucuman.gob.ar/leyesydecretos/busquedasimple.php?ley=8645
+Fotografías y descripciones de fachadas en La Gaceta
+https://www.lagaceta.com.ar/nota/936497/actualidad/baluartes-memoria-arquitectonica-alrededor-plaza.html
+https://www.lagaceta.com.ar/nota/901381/actualidad/14-joyas-alrededor-plaza-independencia.html
+Se consultaron también vistas públicas de la Fundación Miguel Lillo, Turismo de Tucumán, Wikimedia y fotografías de la peatonal. El juego no incorpora las fotografías.
+
+Senderos de plano.js adaptados de © OpenStreetMap contributors, disponibles bajo ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Three.js r160 bajo licencia MIT, ver LICENSE-three.txt.
+
+EDICIÓN
+frentes.js contiene las posiciones y parámetros del escenario. Frentes.csv es una copia de consulta para Excel, no se carga durante la partida. arquitectura.js modela las fachadas. visita.js controla las vistas. sonido.js genera el audio. juego.js contiene la escena y las mecánicas. Ejecutá python pack.py en la carpeta extraída para volver a crear el archivo HTML autónomo y el ZIP después de editar los archivos fuente.

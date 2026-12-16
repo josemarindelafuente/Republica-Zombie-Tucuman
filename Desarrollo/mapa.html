@@ -1,0 +1,877 @@
+﻿<!DOCTYPE html>
+<html>
+<title>Mapa DGC</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="style.css" type="text/css">
+    <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/alertify.min.js"></script>
+
+<!-- CSS -->
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/alertify.min.css"/>
+<!-- Default theme -->
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/themes/default.min.css"/>
+<!-- Semantic UI theme -->
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/themes/semantic.min.css"/>
+<!-- Bootstrap theme -->
+<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/alertifyjs@1.13.1/build/css/themes/bootstrap.min.css"/>
+
+
+<style type="text/css">
+
+* {box-sizing: border-box;}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  
+  
+}
+
+.topnav {
+  overflow: hidden;
+  background-color: #e9e9e9;
+}
+
+.topnav a {
+  float: left;
+  display: block;
+  color: black;
+  text-align: center;
+  padding: 10px 16px;
+  text-decoration: none;
+  font-size: 17px;
+}
+
+.topnav a:hover {
+  background-color: #ddd;
+  color: black;
+}
+
+.topnav a.active {
+  background-color: #2196F3;
+  color: white;
+}
+
+.topnav .search-container {
+  float: left;
+}
+
+.topnav input[type=text] {
+  padding: 8px;
+  margin-top: 0;
+  font-size: 17px;
+  border: none;
+}
+
+.topnav .search-container button {
+  float: right;
+  padding: 6px 10px;
+  margin-top: 8px;
+  margin-right: 16px;
+  background: #ddd;
+  font-size: 17px;
+  border: none;
+  cursor: pointer;
+}
+
+.topnav .search-container button:hover {
+  background: #ccc;
+}
+
+@media screen and (max-width: 600px) {
+  .topnav .search-container {
+    float: none;
+  }
+  .topnav a, .topnav input[type=text], .topnav .search-container button {
+    float: none;
+    display: block;
+    text-align: left;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+  }
+  .topnav input[type=text] {
+    border: px solid #ccc;  
+  }
+}	
+
+.olControlLayerSwitcher .layersDiv {
+    font-size:16px !important;
+    margin: 0em !important;
+	color: white;
+    text-shadow: 1px 1px 2px black, 0 0 25px blue, 0 0 5px darkblue;
+	
+	
+}
+ 
+body,html {
+	font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
+	font-size: small;
+	
+	height: 100%;
+     }
+#map {
+	
+	
+	width: 100%;
+	height: 93%;
+	
+	top:0px;
+	border: 0px solid black;
+	
+     }
+#titulo {
+	
+	
+	width: 100%;
+	height: 100%;
+	font-size:16px;
+	color:#FFF;
+	font:"Lucida Sans Unicode", "Lucida Grande", sans-serif;
+	font-style:italic;
+	font-stretch:extra-expanded;
+	  }
+#output {
+	color:#403d3d;
+	font-size:17px;	
+	padding: 5px;
+	}
+#position {
+	color:#403d3d;
+	font-size:12px;	
+	padding-right: 20px;
+	padding-top: 8px;
+	}	
+#scale {
+	color:#756e6e;
+	font-size:10px;	
+	padding-right: 20px;
+	}		
+
+    </style>
+
+<script src="../build/OpenLayers.js" type="text/javascript"></script>
+    <script type="text/javascript">
+
+function copyToClipboard(text) {
+    var sampleTextarea = document.createElement("textarea");
+    document.body.appendChild(sampleTextarea);
+    sampleTextarea.value = text; //save main text in it
+    sampleTextarea.select(); //select textarea contenrs
+    document.execCommand("copy");
+    document.body.removeChild(sampleTextarea);
+    //alert("Coordenada copiada al portapapeles");
+    //alertify.alert("La coordenada se copió al portapapeles",text);
+}
+
+function info(str){
+var request = OpenLayers.Request.GET({
+    url: "frmInfoParcelageocoord.asp",
+	params: {txtpadron: str},
+    success: function(request) {
+			 if(request.responseText!=''){
+
+			 		this.search.value=str;
+
+					var respuesta=request.responseText.replace(/&/g, "<br>");
+					alertify.alert("La coordenada se copió al portapapeles",respuesta);
+					//copyToClipboard(respuesta);
+					
+		    }else{
+				//document.getElementById("data").innerHTML="<img src='infnok.png' /> NO DATA"
+			}
+    }
+});
+}
+
+function copia(){
+    var copyText = document.getElementById("position");
+    copyToClipboard(copyText.innerHTML);
+    coords = new OpenLayers.LonLat.fromString(copyText.innerHTML);
+			//alert(request.responseText);
+			 if (map.getZoom()<10){
+			 	map.setCenter(coords,12);
+			 }else{
+				map.panTo(coords);
+			 }
+			 
+			var request = OpenLayers.Request.GET({
+		    url: "padporcoord.asp",
+			params: {coord: copyText.innerHTML},
+		    success: function(request) {
+					 if(request.responseText!=''){
+
+							var respuesta=request.responseText;
+
+							info(respuesta);
+							
+				    }
+		    }
+		});
+			changeLayerStatus('DEPARTAMENTOS',0);
+			 changeLayerStatus('Calles',1);
+			 changeLayerStatus('Parcelas',1);			
+			markers.clearMarkers();			
+			var size = new OpenLayers.Size(31,35);
+			var offset = new OpenLayers.Pixel(-(size.w/2), -size.h);
+			var icon = new OpenLayers.Icon('../build/img/flag.png', size, offset);
+			markers.addMarker(new OpenLayers.Marker(coords,icon));
+
+    		
+			
+
+
+    //copyToClipboard(copyText.innerHTML);
+}
+
+
+
+	//OpenLayers.ProxyHost = "proxy.cgi?url=";
+        	var map, measureControls;
+		    var dpto,comun,calle,parcela,localidade,edificio,departamentos,markers,prueba,rio,rutan,rutap,dptov,tela;       
+			var manzana,lamina,seccion,ducto,bosque,zona,fc,cota,educa,pileta,seg,pto,infor,parcela07,barrio,circuito,mosaico,canal,riego,superpuestas;  
+            OpenLayers.IMAGE_RELOAD_ATTEMPTS = 5;
+            OpenLayers.DOTS_PER_INCH = 25.4 / 0.28;
+			OpenLayers.Util.onImageLoadErrorColor = "transparent"; 	
+
+			OpenLayers.Control.Click = OpenLayers.Class(OpenLayers.Control, {                
+                defaultHandlerOptions: {
+                    'single': true,
+                    'double': false,
+                    'pixelTolerance': 0,
+                    'stopSingle': false,
+                    'stopDouble': false
+                },
+
+                initialize: function(options) {
+                    this.handlerOptions = OpenLayers.Util.extend(
+                        {}, this.defaultHandlerOptions
+                    );
+                    OpenLayers.Control.prototype.initialize.apply(
+                        this, arguments
+                    ); 
+                    this.handler = new OpenLayers.Handler.Click(
+                        this, {
+                            'click': this.trigger
+                        }, this.handlerOptions
+                    );
+                }, 
+
+                trigger: function(e) {
+                    //A click happened!
+                    var lonlat = map.getLonLatFromViewPortPx(e.xy)
+                    
+                    lonlat.transform(
+                      new OpenLayers.Projection("EPSG:900913"), 
+                      new OpenLayers.Projection("EPSG:5345")
+                    );
+                    copia();
+                    //alert("You clicked near " + lonlat.lat + " N, " +
+                    //                          + lonlat.lon + " E");
+                }
+
+            });
+
+
+
+
+
+
+        function init(){
+            format = 'image/png';
+					var bounds = new OpenLayers.Bounds(3482382.50431881,6901829.3385123,3651622.15315592,7118562.59943567);
+                                                                        //(3482382.50431881,6800829.3385123,3651622.15315592,7078562.59943567) - mapa.html
+                                                                        //(3482382.50431881,6901829.3385123,3651622.15315592,7118562.59943567) - micuenta.asp
+                	var options = {
+									controls: [],
+									maxExtent: bounds,
+									maxResolution: 846.6143004819169,
+									projection: new OpenLayers.Projection("EPSG:5345"),
+        							displayProjection: new OpenLayers.Projection("EPSG:5345"),
+									units: 'm',
+									crossOriginKeyword: null									
+                				  };
+					map = new OpenLayers.Map('map', options);	 
+            
+			// 2016-feb-19-AMB: cambiada direcciòn interna por externa web...
+            //dpto = new OpenLayers.Layer.WMS("departamentos", "http://192.168.0.27:8080/geoserver/dgc/wms",
+
+			//
+	dptov = new OpenLayers.Layer.WMS("LIMITES", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",
+									{
+										LAYERS: 'dgct:departamentos',
+										STYLES: 'dgct:deptos1',
+										format: format,
+										transparent: true,
+										wrapDateLine: true						
+									},
+									{
+									   singleTile: true, 
+									   ratio: 1, 
+									   isBaseLayer: true,
+									   yx : {'EPSG:22173' : true}
+									} );
+			dpto = new OpenLayers.Layer.WMS("DEPARTAMENTOS", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",
+									{
+										LAYERS: 'dgct:departamentos',
+										STYLES: 'dgct:departamentos',
+										format: format,
+										transparent: true,
+										wrapDateLine: true						
+									},
+									{
+									   singleTile: true, 
+									   ratio: 1, 
+									   isBaseLayer: true,
+									   yx : {'EPSG:22173' : true}
+									} );
+				  	comuna = new OpenLayers.Layer.WMS("Comunas y Municipios", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:comunasymunicipios',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+
+				  	
+															
+					parcela = new OpenLayers.Layer.WMS("Parcelas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												//LAYERS: 'dgct:PARCELASR, dgct:PARCELAS_EVENTOS',
+												LAYERS: 'dgct:PARCELASR,dgct:PARCELASR1',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											  
+											   yx : {'EPSG:22173' : true}
+											} );
+						
+					 calle = new OpenLayers.Layer.WMS("Calles", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:calles',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+				    localidade = new OpenLayers.Layer.WMS("Localidades", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:localidades',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+					 rutan = new OpenLayers.Layer.WMS("Rutas Nacionales", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:rutas_nacionales',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+					rutap = new OpenLayers.Layer.WMS("Rutas Provinciales", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:rutas_provinciales',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );																	
+				    edificio = new OpenLayers.Layer.WMS("Edificios", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:edificios',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: false, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+				    
+					
+														
+					rio = new OpenLayers.Layer.WMS("Rios", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:rios',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );																						
+					manzana = new OpenLayers.Layer.WMS("Manzanas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:manzanas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	
+					lamina = new OpenLayers.Layer.WMS("Laminas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:laminas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );											
+					seccion = new OpenLayers.Layer.WMS("Secciones", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:secciones',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );													
+					ducto = new OpenLayers.Layer.WMS("Ductos", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:ductos',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	
+					bosque = new OpenLayers.Layer.WMS("Bosques", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:bosques',
+												STYLES: '',
+												format: format,
+												transparent: false,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );												
+				
+					zona = new OpenLayers.Layer.WMS("Zonas Agro", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:zonas_agroecologicas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	
+					fc = new OpenLayers.Layer.WMS("FFCC", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:ffcc',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	 
+					educa = new OpenLayers.Layer.WMS("Escuelas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:escuelas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+					pileta = new OpenLayers.Layer.WMS("Piscinas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:piscinas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: false, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	
+					
+											
+					barrio = new OpenLayers.Layer.WMS("Barrios Cerrados", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgc:barrios',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   singleTile: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											  
+											   yx : {'EPSG:22173' : true}
+											} );
+					pto = new OpenLayers.Layer.WMS("Red Geodesica", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:ptos_red_geodesica_gk07',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );
+					tela = new OpenLayers.Layer.WMS("Telas", "https://mapas.catastrotucuman.gov.ar/geoserver/dgct/wms",{
+												LAYERS: 'dgct:telas',
+												STYLES: '',
+												format: format,
+												transparent: true,
+												wrapDateLine: true
+										   },
+											{
+											   tiled: true, 
+											   ratio: 1, 
+											   isBaseLayer: false,											   
+											   yx : {'EPSG:22173' : true}
+											} );	
+				
+
+            		comuna.setVisibility(false);						        
+               		localidade.setVisibility(false);
+					parcela.setVisibility(false);
+					 
+					//prescrip.setVisibility(false);
+					calle.setVisibility(false);
+					edificio.setVisibility(false);
+					rio.setVisibility(false);
+					rutan.setVisibility(false);
+					rutap.setVisibility(false);
+					manzana.setVisibility(false);
+					lamina.setVisibility(false);
+					seccion.setVisibility(false);
+					ducto.setVisibility(false);
+					bosque.setVisibility(false);
+					 
+            		zona.setVisibility(false);
+					fc.setVisibility(false);
+					educa.setVisibility(false);
+					pileta.setVisibility(false);
+					//seg.setVisibility(false);
+					pto.setVisibility(false);
+					//parcela07.setVisibility(false);
+					barrio.setVisibility(false);
+					 
+					 
+					tela.setVisibility(false);
+					 
+					//superpuestas.setVisibility(false);
+					markers = new OpenLayers.Layer.Markers("Markers");
+					map.addLayers([dpto,dptov,zona,bosque,comuna,localidade,barrio,seccion,lamina,rutan,rutap,manzana,parcela,calle,edificio,pileta,rio,ducto,fc,educa,markers]);
+					
+            map.addControl(new OpenLayers.Control.LayerSwitcher());
+           map.addControl(new OpenLayers.Control.MousePosition({element: $('position')}));
+			map.addControl(new OpenLayers.Control.Navigation({dragPanOptions: {enableKinetic: true}}));
+			map.addControl(new OpenLayers.Control.Scale($('scale')));
+
+
+
+		var click = new OpenLayers.Control.Click();
+        map.addControl(click);
+        click.activate();
+          
+
+         
+        //map.addControl(infor);
+        //infor.activate();
+
+
+            
+					
+            // style the sketch fancy
+            var sketchSymbolizers = {
+                "Point": {
+                    pointRadius: 8,
+                    graphicName: "circle",
+                    fillColor: "black",
+                    fillOpacity: 0.2,
+                    strokeWidth: 0.5,
+                    strokeOpacity: 1,
+			        strokeColor: "red"
+                },
+                "Line": {
+                    strokeWidth: 2,
+                    strokeOpacity: 1,
+                    strokeColor: "#019fde",
+                    strokeDashstyle: "line"
+                },
+                "Polygon": {
+                    strokeWidth: 2,
+                    strokeOpacity: 1,
+                    strokeColor: "#019fde",
+                    fillColor: "#019fde",
+                    fillOpacity: 0.3
+                }
+            };
+            var style = new OpenLayers.Style();
+            style.addRules([
+                new OpenLayers.Rule({symbolizer: sketchSymbolizers})
+            ]);
+            var styleMap = new OpenLayers.StyleMap({"default": style});
+            
+            // allow testing of specific renderers via "?renderer=Canvas", etc
+            var renderer = OpenLayers.Util.getParameters(window.location.href).renderer;
+            renderer = (renderer) ? [renderer] : OpenLayers.Layer.Vector.prototype.renderers;
+
+            measureControls = {
+                line: new OpenLayers.Control.Measure(
+                    OpenLayers.Handler.Path, {
+                        persist: true,
+                        handlerOptions: {
+                            layerOptions: {
+                                renderers: renderer,
+                                styleMap: styleMap
+                            }
+                        }
+                    }
+                ),
+                polygon: new OpenLayers.Control.Measure(
+                    OpenLayers.Handler.Polygon, {
+                        persist: true,
+                        handlerOptions: {
+                            layerOptions: {
+                                renderers: renderer,
+                                styleMap: styleMap
+                            }
+                        }
+                    }
+                )
+            };
+            
+            var control;
+            for(var key in measureControls) {
+                control = measureControls[key];
+                control.events.on({
+                    "measure": handleMeasurements,
+                    "measurepartial": handleMeasurements
+                });
+                map.addControl(control);
+            }
+            
+            map.zoomToExtent(bounds);
+            
+            /*document.getElementById('noneToggle').checked = true;*/
+        }
+        
+        function handleMeasurements(event) {
+												var geometry = event.geometry;
+												var units = event.units;
+												var order = event.order;
+												var measure = event.measure;
+												var element = document.getElementById('output');
+												var out = "";
+												
+												if(order == 1) {
+													out += "Distancia: " + measure.toFixed(3) + " " + units;
+												} else {
+													out += "Superficie: " + measure.toFixed(3) + " " + units + "<sup>2</" + "sup>";
+												}
+												element.innerHTML = out;
+											}
+
+        function toggleControl(element) {
+											for(key in measureControls) {
+												var control = measureControls[key];
+												control.setImmediate(polygon);
+												if(element.value == key ) {
+													control.activate();
+												} else {
+													control.deactivate();
+												}
+											}
+										}
+										
+        function toggleControl1(element) {
+											for(key in measureControls) {
+												var control = measureControls[key];
+												control.setImmediate(polygon);
+												if(element.name == key ) {
+													control.activate();
+												} else {
+													control.deactivate();
+												}
+											}
+										 }
+		
+		
+        function toggleImmediate(element) {
+												for(key in measureControls) {
+													var control = measureControls[key];
+													control.setImmediate(element.checked);
+												}
+											}
+
+		
+		function print_specific_div_content(){
+										var win = window.open('','','left=0,top=0,width=800,height=600,toolbar=0,scrollbars=0,status =0');
+									
+										var content = "<html>";
+										content += "<body onload=\"window.print(); window.close();\">";
+										content += document.getElementById("map").innerHTML ;
+										content += "</body>";
+										content += "</html>";
+										win.document.write(content);
+										win.document.close();
+									}
+		
+function changeLayerStatus(layerName, visibility) {
+													var layers = map.getLayersByName(layerName);
+													 var layer = layers[0];
+													if(!layer) {
+															return;
+														}
+													layer.setVisibility(visibility);
+													
+													//document.getElementById('titulo').innerhtml = layerName; 
+												}
+
+
+
+
+
+
+
+function showHint(str) {
+//consulta coordenadas del padron	
+if(str>0){
+var coords;
+var request = OpenLayers.Request.GET({
+    url: "frmparcelageo.asp",
+	params: {txtpadron: str},
+    success: function(request) {
+			 if(request.responseText!='0,0'){	
+			 coords = new OpenLayers.LonLat.fromString(request.responseText);
+			//alert(request.responseText);
+			 if (map.getZoom()<10){
+			 	map.setCenter(coords,12);
+			 }else{
+				map.panTo(coords);
+			 }
+			 changeLayerStatus('DEPARTAMENTOS',0);
+			 changeLayerStatus('Calles',1);
+			 changeLayerStatus('Parcelas',1);			
+			markers.clearMarkers();			
+			var size = new OpenLayers.Size(31,35);
+			var offset = new OpenLayers.Pixel(-(size.w/2), -size.h);
+			var icon = new OpenLayers.Icon('../build/img/flag.png', size, offset);
+			markers.addMarker(new OpenLayers.Marker(coords,icon));
+			
+			
+			 }else{
+				 alert('No se encontró el padron solicitado');
+				 }
+    }
+});
+}else {
+	document.getElementById("search").style.backgroundColor = "#fc7703";
+}
+}
+
+
+
+//consulta datos del padron
+
+
+
+    </script>
+
+  <body onload="init()" >
+  
+
+ <div class="topnav">
+  <a> <img loading="lazy" src="logo.png" alt="logo" width="190" height="35"></a>
+  <a href="#"><img src="mano.png" width="30" height="30" onClick="document.getElementById('map').style.cursor = 'move';toggleControl1(this);" alt="alternative text" title="Mover"></a>
+       <a href="#"><img name="line" src="regla.png" width="30" height="30" onClick="document.getElementById('map').style.cursor = 'none';toggleControl1(this);" alt="alternative text" title="Distancia"></a>
+      <a href="#"><img name="polygon" src="area.png" width="30" height="30" onClick="document.getElementById('map').style.cursor = 'none';toggleControl1(this);" alt="alternative text" title="Superficie"></a>
+      <a href="#"><img src="print.png" width="30" height="30" onClick="print_specific_div_content();" alt="alternative text" title="Imprimir"></a>
+	  
+	  <a href="#"><img src="busca.png" width="30" height="30" onClick="showHint(search.value); " alt="alternative text" title="Buscar"></a>
+      <a><input type="text" placeholder="Ingrese N° de Padrón..." name="search" id="search" onkeydown="JavaScript:
+            if (event.key == 'Enter'){
+                 this.style.backgroundColor= 'white'; 
+        showHint(this.value);
+            }
+        " > </a>  
+       <a><div align="center" id="output"></div></a>   
+      <div align="right"  id="position"></div>
+      <div align="right"  id="scale"></div>
+      
+   
+</div>    
+  <div id="map" ></div> 
+   
+</body>
+
+</html>
+
