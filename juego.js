@@ -315,29 +315,22 @@ function frenteSur(x,z,angulo,ancho,alto,color){
   }
  }
 }
-for(const [inicio,fin,h,color] of [[307.6,314.65,6,cream],[314.65,326.25,8,stone],[326.25,337.24,11,0xc2815a],[337.24,348.38,8,0xe4cfa0]]){
- frenteSur(71.3,(inicio+fin)/2,PI/2,fin-inicio,h,color)
-}
 frenteSur(84.6,315,-PI/2,19.8,11,stone);
 frenteSur(84.6,332,-PI/2,14.2,8,0xe4bb8b);
-frenteSur(84.6,353.55,-PI/2,28.9,6,cream);
+frenteSur(84.6,362.1,-PI/2,15.8,6,cream);
 frenteSur(100.6,370,PI,32,8,stone);
 frenteSur(78,392,PI,84,11,cream);
-ground(62,359,20,21,.02,'#b5a78e',true);
-b(root,52,2.5,359,1,5,22,cream);
-b(root,61.5,2.5,348.5,19,5,.42,stone);
-for(const z of [352,359,366]){
- tree(55,z,false);
- b(root,58,1.6,z,.32,3.2,4,0x8e4b32);
- block(58,z,.4,4);
- sign(root,58.19,2,z,3.6,.7,String(1810+(z-352)/7*3),'#81452f').rotation.y=PI/2
-}
+construirFeriaSur();
+construirTribunal();
+const portonTematica=construirPlazaTematica();
+let aperturaTematica=0;
 for(const z of [314,333,353,369])lamp(82.9,z);
 for(let i=0;i<9;i++)b(root,78,.03,371+i*1.7,5,.02,.76,cream);
-b(root,73,1.7,370,.12,3.4,.12,iron);
-block(73,370,.2,.2);
-sign(root,73,3.18,369.9,3.48,.58,'SAN LORENZO').rotation.y=PI;
-sign(root,73.1,2.54,370,3.48,.58,'CONGRESO').rotation.y=PI/2;
+const posteEsquina=group(root,80.4,0,369.6);
+b(posteEsquina,0,1.7,0,.12,3.4,.12,iron);
+block(80.4,369.6,.2,.2);
+sign(posteEsquina,0,3.18,-.1,3.48,.58,'SAN LORENZO').rotation.y=PI;
+sign(posteEsquina,-.1,2.54,0,3.48,.58,'CONGRESO').rotation.y=-PI/2;
 const entorno=batch(root);
 
 // La normal de cada arco apunta a la salida libre hacia la calle.
@@ -416,6 +409,38 @@ for(const {x,z,nx,nz} of extremosPortal){
 }
 const avisoPortal=$('avisoPortal');
 let portalDeLlegada=null;
+function destinoPortal(indice,sentido){
+ return extremosPortal[(indice+sentido+extremosPortal.length)%extremosPortal.length]
+}
+function enUmbral(frente,lateral){
+ return Math.abs(frente)<=.48&&Math.abs(lateral)<=1.22
+}
+function salirDelPortal(posicion,destino,lateral=0){
+ posicion.x=destino.x+1.6*destino.nx+lateral*destino.nz;
+ posicion.z=destino.z+1.6*destino.nz-lateral*destino.nx
+}
+function salirZombi(zombi,destino){
+ // Elegir el hueco más despejado del arco sin caer encima del jugador.
+ const punto=new V();
+ let mejorEspacio=-1,mejorLateral=0;
+ for(const lateral of [0,-1.1,1.1]){
+  salirDelPortal(punto,destino,lateral);
+  if(!free(punto.x,punto.z))continue;
+  const distancia=Math.hypot(punto.x-cam.position.x,punto.z-cam.position.z);
+  if(distancia<.8)continue;
+  let espacio=Math.min(1,distancia);
+  for(const otro of mobs){
+   if(otro===zombi)continue;
+   const u=otro.p.position;
+   espacio=Math.min(espacio,Math.hypot(punto.x-u.x,punto.z-u.z))
+  }
+  if(espacio>mejorEspacio){
+   mejorEspacio=espacio;
+   mejorLateral=lateral
+  }
+ }
+ if(mejorEspacio>=0)salirDelPortal(zombi.p.position,destino,mejorLateral)
+}
 function actualizarPortales(p,dx,dz){
  for(const [i,origen] of extremosPortal.entries()){
   const x=p.x-origen.x,z=p.z-origen.z;
@@ -424,8 +449,8 @@ function actualizarPortales(p,dx,dz){
   const lateral=x*origen.nz-z*origen.nx;
   // Entrar por detrás recorre el circuito en sentido inverso.
   const sentido=frente>=0?1:-1;
-  const destino=extremosPortal[(i+sentido+extremosPortal.length)%extremosPortal.length];
-  if(Math.abs(frente)>.48||Math.abs(lateral)>1.22){
+  const destino=destinoPortal(i,sentido);
+  if(!enUmbral(frente,lateral)){
    // Al salir, esperar a que el jugador se vuelva o retroceda hacia el aro.
    if(origen===portalDeLlegada&&frente>=1.59&&x*Math.sin(yaw)+z*Math.cos(yaw)<=0)return;
    portalDeLlegada=null;
@@ -436,8 +461,7 @@ function actualizarPortales(p,dx,dz){
   avisoPortal.textContent='';
   portalDeLlegada=destino;
   // La llegada queda fuera del umbral, incluso con el personaje quieto.
-  p.x=destino.x+1.6*destino.nx;
-  p.z=destino.z+1.6*destino.nz;
+  salirDelPortal(p,destino);
   // La dirección de marcha apunta hacia afuera aun si se cruza de espaldas.
   yaw=(dx||dz?Math.atan2(dz,dx):-PI/2)-Math.atan2(destino.nz,destino.nx);
   pitch=0;
@@ -465,6 +489,7 @@ function part(p,x,y,z,w,h,d,c,g=cube,a=0,lit=false){
  let o=b(p,x,y,z,w,h,d,c,g,a);o.material=cache[c]??=lit?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c,flatShading:true});return o
 }
 let mobs=[];
+const encerrados=[];
 const zombieComun={energia:3,escala:1.12,velocidad:1,hablaAlMorir:true};
 const zombiePayaso={energia:7,escala:1.27,velocidad:.72,hablaAlMorir:false};
 function crearBarrasZombie(energia){
@@ -584,7 +609,7 @@ function vestirPayaso(body,head,limbs){
   part(pierna,0,-.785,.113,.291,.193,.49,granate,ball)
  }
 }
-function zombie(x,z,n,tipo=zombieComun){
+function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
  const esPayaso=tipo===zombiePayaso;
  const p=group(scene,x,0,z),body=group(p,0,.86,0),head=group(body,0,.88,.12),limbs=[];
  const skin=esPayaso?0xd7cfc0:0x888a70;
@@ -613,7 +638,58 @@ function zombie(x,z,n,tipo=zombieComun){
  barra.position.set(0,esPayaso?1.22:.64,0);barra.scale.set(.88,.24,1);
  barra.raycast=()=>{};barra.visible=false;head.add(barra);
  p.scale.setScalar(tipo.escala);
- mobs.push({p,head,body,limbs,barra,barras,tipo,life:tipo.energia,n,cd:0});return mobs.at(-1)
+ const flanco=(n%2===0?1:-1)*(.26+Math.random()*.46);
+ const personaje={p,head,body,limbs,barra,barras,tipo,life:tipo.energia,n,cd:0,
+  flanco,desvio:flanco,rumbo:flanco,proximoGiro:clock+Math.random()*1.5};
+ grupo.push(personaje);
+ return personaje
+}
+function poblarTematica(){
+ for(let n=0;n<20;n++){
+  const x=42+(n%5)*6.5,z=352+Math.floor(n/5)*3.6;
+  const m=zombie(x,z,n,zombieComun,encerrados);
+  m.deTematica=true;
+  m.p.visible=false
+ }
+}
+function ajustarPorton(apertura){
+ aperturaTematica=apertura;
+ const giro=2.19*T.MathUtils.smoothstep(apertura,0,1);
+ portonTematica.children[0].rotation.y=giro;
+ portonTematica.children[1].rotation.y=-giro
+}
+function actualizarPorton(p,dt){
+ if(aperturaTematica===1)return;
+ const centro=portonTematica.position;
+ if(aperturaTematica===0&&Math.hypot(p.x-centro.x,p.z-centro.z)>6)return;
+ ajustarPorton(Math.min(1,aperturaTematica+dt/1.1));
+ if(aperturaTematica<1)return;
+ actualizarPasoTematica();
+ for(const m of encerrados){
+  m.p.visible=true;
+  mobs.push(m)
+ }
+ encerrados.length=0
+}
+function actualizarEncerrados(p,dt){
+ // El patio libre queda entre el escenario, los canteros y las rejas.
+ const cerca=p.z>290;
+ const haciaCongreso=T.MathUtils.smoothstep(p.x,52,72);
+ const haciaSanLorenzo=T.MathUtils.smoothstep(p.z,353,370);
+ for(const m of encerrados){
+  m.p.visible=cerca;
+  if(!cerca)continue;
+  const u=m.p.position,fase=clock*.69+m.n*2.41;
+  const columna=m.n%5,fila=Math.floor(m.n/5);
+  const destinoX=T.MathUtils.lerp(42+columna*6.5,62+columna*1.9,haciaCongreso)+.73*Math.sin(fase);
+  const destinoZ=T.MathUtils.lerp(352+fila*3.6,359+fila*1.65,haciaSanLorenzo)+.64*Math.cos(fase);
+  const dx=destinoX-u.x,dz=destinoZ-u.z;
+  const distancia=Math.hypot(dx,dz);
+  const paso=Math.min(1,dt*1.8/Math.max(.01,distancia));
+  u.x+=dx*paso;u.z+=dz*paso;
+  m.p.rotation.y=distancia>1?Math.atan2(dx,dz):Math.atan2(p.x-u.x,p.z-u.z);
+  animateMob(m,clock*4+m.n,Math.min(1,distancia))
+ }
 }
 let tool=group(cam,.29,-.29,-.57);
 const modeloPulso=group(tool),modelosMejora=construirMejoras(tool);
@@ -733,13 +809,18 @@ function efectos(dt){
 // Límites interpolados por frente. El lateral de la Catedral también delimita Congreso.
 const finCongreso=382;
 function limite(calle,v,signo){
- if(v>=370)return signo>0?52:94;
+ if(v>=369.1&&signo>0)return 52;
+ if(v>=370)return 94;
  if(signo>0){
-  if(v>=349)return 59;
+  if(v>=365)return 72-(v-365)*4/3.5;
+  if(v>=feriaSur.norte&&v<=feriaSur.sur)return v<feriaSur.recodo?feriaSur.fondo:feriaSur.oeste;
   if(v>=278&&v<308)return 74.5;
   if(v>=308)return 72;
   if(v>=238&&v<=276)return 59.65
- }else if(v>=305)return 83.6;
+ }else{
+  if(v>=343&&v<=350.5)return 86.36;
+  if(v>=305)return 83.6
+ }
  const f=frentes.find(f=>f.s===calle&&v>=f.a[1]-.04&&v<=f.b[1]+.04);
  return f?f.a[0]+(f.b[0]-f.a[0])*(v-f.a[1])/(f.b[1]-f.a[1])+signo*.7:signo>0?71.8:80.1
 }
@@ -781,7 +862,8 @@ function free(x,z,r=.41){
   if(z>221+r&&z<236-r){if(x<62+r||x>92-r)return false}
   else{
    let oeste=z<236?limite('A',z,1):limite('C',z,1),este=z<236?limite('B',z,-1):limite('D',z,-1);
-   if(x<oeste+r||x>este-r)return false
+   const patio=aperturaTematica===1&&z>350.55+r&&z<369.1&&x>38+r;
+   if((x<oeste+r&&!patio)||x>este-r)return false
   }
  }
  for(let a of blocks)if(x>a[0]-r&&x<a[2]+r&&z>a[1]-r&&z<a[3]+r)return false;return true
@@ -789,10 +871,55 @@ function free(x,z,r=.41){
 function move(p,x,z){if(free(p.x+x,p.z))p.x+=x;if(free(p.x,p.z+z))p.z+=z}
 const idx=(x,z)=>Math.round(x)+99+200*(Math.round(z)+82),nav=new Int32Array(200*(finCongreso+85)),pass=nav.slice(),queue=nav.slice(),dirs=[1,-1,200,-200];
 for(let z=-80;z<=finCongreso;z++)for(let x=-80;x<=95;x++)pass[idx(x,z)]=+free(x,z,.53);
+// El recorrido se calcula desde el jugador hacia los zombis. Cada salida
+// conecta con las dos entradas que desembocan en ella, en sentido inverso.
+const entradasPorSalida=new Map();
+const portalPorEntrada=new Map();
+const pasoCerrado=new Int32Array(nav.length);
+for(const [i,origen] of extremosPortal.entries()){
+ const {x,z,nx,nz}=origen;
+ const frente=idx(x+nx*.5,z+nz*.5),dorso=idx(x-nx*.5,z-nz*.5);
+ // Para cambiar de cara a pie hay que rodear el arco.
+ for(let lado=-1;lado<=1;lado++){
+  const delta=lado*(nz-200*nx);
+  pasoCerrado[frente+delta]=dorso+delta;
+  pasoCerrado[dorso+delta]=frente+delta
+ }
+ for(const sentido of [1,-1]){
+  const entrada=sentido===1?frente:dorso;
+  const destino=destinoPortal(i,sentido);
+  const punto=new V();
+  salirDelPortal(punto,destino);
+  const salida=idx(punto.x,punto.z);
+  if(!entradasPorSalida.has(salida))entradasPorSalida.set(salida,[]);
+  entradasPorSalida.get(salida).push(entrada);
+  portalPorEntrada.set(entrada,{origen,destino,salida})
+ }
+}
 let last=-1;
+function actualizarPasoTematica(){
+ // Sólo cambia el patio. La reja y los canteros siguen siendo obstáculos.
+ for(let z=350;z<=369;z++){
+  for(let x=38;x<=73;x++)pass[idx(x,z)]=+free(x,z,.53)
+ }
+ last=-1
+}
 function flow(p){
  let start=idx(p.x,p.z);if(!pass[start])start=dirs.map(d=>start+d).find(k=>pass[k])??start;if(last===start)return;last=start;nav.fill(-1);nav[start]=0;queue[0]=start;
- for(let i=0,n=1;i<n;i++){let k=queue[i];for(let d of dirs)if(pass[k+d]&&nav[k+d]<0){queue[n++]=k+d;nav[k+d]=nav[k]+1}}
+ for(let i=0,n=1;i<n;i++){
+  const k=queue[i];
+  for(const d of dirs){
+   const vecino=k+d;
+   if(vecino===pasoCerrado[k]||!pass[vecino]||nav[vecino]>=0)continue;
+   queue[n++]=vecino;nav[vecino]=nav[k]+1
+  }
+  const entradas=entradasPorSalida.get(k);
+  if(!entradas)continue;
+  for(const entrada of entradas){
+   if(nav[entrada]>=0)continue;
+   queue[n++]=entrada;nav[entrada]=nav[k]+1
+  }
+ }
 }
 const premiosMilanesa=group(scene);
 const milanesas=[];
@@ -860,6 +987,8 @@ function actualizarMilanesas(posicion,dt){
 }
 function clear(){
  for(const m of mobs)scene.remove(m.p);
+ for(const m of encerrados)scene.remove(m.p);
+ encerrados.length=0;
  mobs=[];
  for(const muerte of muertesZombie)retirarRestos(muerte);
  muertesZombie.length=0;tiempoFrase=0;subtituloZombie.hidden=true
@@ -894,10 +1023,11 @@ function spawn(){
 function start(){
  portalDeLlegada=null;
  avisoPortal.textContent='';
+ ajustarPorton(0);actualizarPasoTematica();
  clear();cam.position.set(-16,1.77,-44);yaw=.125;pitch=0;wave=kills=cd=reload=hit=ouch=delay=0;
  inventario.clear();equipar(armas[0]);health=100;
  premiosMilanesa.clear();milanesas.length=0;tiempoMejora=0;cartelMejora.hidden=true;
- distribuirMilanesas(cam.position);spawn()
+ distribuirMilanesas(cam.position);spawn();poblarTematica()
 }
 function menu(state){
  portales.visible=false;
@@ -954,16 +1084,28 @@ function daniarZombie(zombi,danio,critico){
  }
  zombi.barra.removeFromParent();
  animarMuerte(zombi,ray.ray.direction);
- mobs.splice(mobs.indexOf(zombi),1);kills++;
- if(!mobs.length&&wave<3){delay=3;health=Math.min(100,health+22)}
+ kills++;
+ const indice=encerrados.indexOf(zombi);
+ if(indice>=0){
+  encerrados.splice(indice,1);
+  return
+ }
+ mobs.splice(mobs.indexOf(zombi),1);
+ if(!zombi.deTematica&&wave<3&&!mobs.some(m=>!m.deTematica)){
+  delay=3;health=Math.min(100,health+22)
+ }
 }
 function shoot(){
  cd=armaActual.intervalo;energy--;audioJuego.disparo(armaActual.id);if(!energy)charge();
  cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);
  let nearest=Infinity,target=null,critical=false;
- for(let m of mobs){
- m.p.updateMatrixWorld();let h=ray.intersectObject(m.p,true)[0];
- if(h&&h.distance<nearest){nearest=h.distance;target=m;critical=h.object.parent===m.head}
+ for(const grupo of [mobs,encerrados]){
+  if(grupo===encerrados&&cam.position.z<348.4)continue;
+  for(const m of grupo){
+   m.p.updateMatrixWorld();
+   const h=ray.intersectObject(m.p,true)[0];
+   if(h&&h.distance<nearest){nearest=h.distance;target=m;critical=h.object.parent===m.head}
+  }
  }
  pulso(nearest,!!target,critical);
  if(!target)return;
@@ -975,6 +1117,69 @@ function animateMob(m,t,speed){
  m.body.rotation.x+=(.17-m.body.rotation.x)*.12;
  for(let [a,l,s] of m.limbs){l.rotation.x=s*Math.sin(t)*.5*speed;a.rotation.x=-1.06+s*.38*Math.sin(t)+s*.21}
 }
+function caminoDespejado(u,dx,dz,distancia,k){
+ // Respetar los atajos del mapa incluso si el jugador se ve en línea recta.
+ const pasos=Math.abs(Math.round(u.x+dx)-Math.round(u.x))+Math.abs(Math.round(u.z+dz)-Math.round(u.z));
+ if(nav[k]<pasos)return false;
+ const muestras=Math.ceil(distancia*2);
+ for(let i=1;i<=muestras;i++){
+  const celda=idx(u.x+dx*i/muestras,u.z+dz*i/muestras);
+  if(!pass[celda]||pasoCerrado[celda])return false
+ }
+ return true
+}
+function perseguir(m,p,distancia,dt){
+ const u=m.p.position,k=idx(u.x,u.z);
+ const enlace=portalPorEntrada.get(k);
+ const usarPortal=enlace&&nav[enlace.salida]>=0&&nav[k]===nav[enlace.salida]+1;
+ let x=p.x-u.x,z=p.z-u.z;
+ if(clock>=m.proximoGiro){
+  m.rumbo=m.flanco+Math.random()*1.3-.65;
+  m.proximoGiro=clock+.7+Math.random()*1.9
+ }
+ m.desvio+=(m.rumbo-m.desvio)*(1-Math.exp(-3*dt));
+ if(usarPortal){
+  x=enlace.origen.x-u.x;z=enlace.origen.z-u.z
+ }else if(distancia>2.3&&caminoDespejado(u,x,z,distancia,k)){
+  // Abrirse hacia el flanco libre y cerrar la distancia al entrar en ataque.
+  const lateralX=-z/distancia,lateralZ=x/distancia;
+  let desvio=m.desvio;
+  for(const otro of mobs){
+   if(otro===m)continue;
+   const a=u.x-otro.p.position.x,b=u.z-otro.p.position.z;
+   const separacion=Math.hypot(a,b);
+   if(separacion>=2.6)continue;
+   const lado=a*lateralX+b*lateralZ;
+   desvio+=Math.sign(lado||m.flanco)*(1-separacion/2.6)*.85
+  }
+  desvio=T.MathUtils.clamp(desvio,-1,1)*T.MathUtils.smoothstep(distancia,2.3,6);
+  const dx=x/distancia+lateralX*desvio,dz=z/distancia+lateralZ*desvio;
+  const adelante=idx(u.x+dx,u.z+dz);
+  if(pass[adelante]&&!pasoCerrado[adelante]){x=dx;z=dz}
+ }else if(distancia>2.3){
+  // Cerca de obstáculos cada uno desempata las rutas según su rumbo actual.
+  let mejor=k;
+  for(const paso of dirs){
+   const vecino=k+paso;
+   if(vecino===pasoCerrado[k]||nav[vecino]<0)continue;
+   if(nav[mejor]<0||nav[vecino]<nav[mejor]||
+      (mejor!==k&&nav[vecino]===nav[mejor]&&m.desvio>0))mejor=vecino
+  }
+  if(mejor!==k){x=mejor%200-99-u.x;z=Math.floor(mejor/200)-82-u.z}
+ }
+ const avance=dt*(1.32+.43*wave+.11*m.n)*m.tipo.velocidad/Math.max(.01,Math.hypot(x,z));
+ move(u,x*avance,z*avance);
+ if(usarPortal){
+  const {origen,destino}=enlace;
+  const a=u.x-origen.x,b=u.z-origen.z;
+  if(enUmbral(a*origen.nx+b*origen.nz,a*origen.nz-b*origen.nx))salirZombi(m,destino)
+ }
+ for(const otro of mobs){
+  if(m===otro)continue;
+  const a=u.x-otro.p.position.x,b=u.z-otro.p.position.z;
+  if(a*a+b*b<.77)move(u,a*dt*4,b*dt*4)
+ }
+}
 function update(dt){
  actualizarMuertes(dt);
  let p=cam.position,dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0),speed=(keys.ShiftLeft||keys.ShiftRight?9:5.4)*dt/Math.max(1,Math.hypot(dx,dz));
@@ -983,6 +1188,8 @@ function update(dt){
  audioJuego.entorno(dt,Math.hypot(px-p.x,pz-p.z));
  tiempoPortal.value=clock;
  actualizarPortales(p,dx,dz);
+ actualizarPorton(p,dt);
+ actualizarEncerrados(p,dt);
  actualizarMilanesas(p,dt);
  if(dx||dz)step+=speed*2;p.y=1.77+.036*Math.sin(step);
  cam.rotation.set(pitch,yaw,0,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
@@ -994,23 +1201,23 @@ function update(dt){
  if(delay>0){delay-=dt;if(delay<=0)spawn()}
  flow(p);let near=Infinity,goal;
  for(let m of mobs){
- let u=m.p.position,x=p.x-u.x,z=p.z-u.z,d=Math.hypot(x,z);
- if(d<near){near=d;goal=u}
+ const u=m.p.position;
+ let d=Math.hypot(p.x-u.x,p.z-u.z);
  if(d>1.45){
- let k=idx(u.x,u.z),best=k;
- for(let j of dirs){let v=k+j;if(nav[v]>=0&&(nav[best]<0||nav[v]<nav[best]))best=v}
- if(d>2.3&&best!=k){x=best%200-99-u.x;z=Math.floor(best/200)-82-u.z}
- let r=dt*(1.32+.43*wave+.11*m.n)*m.tipo.velocidad/Math.max(.01,Math.hypot(x,z));move(u,x*r,z*r);
- for(let other of mobs)if(m!==other){let a=u.x-other.p.position.x,b=u.z-other.p.position.z;if(a*a+b*b<.77)move(u,a*dt*4,b*dt*4)}
+  perseguir(m,p,d,dt);
+  d=Math.hypot(p.x-u.x,p.z-u.z)
  }else if(m.cd<=0){health-=10;ouch=.5;m.cd=1;audioJuego.herida()}
+ if(d<near){near=d;goal=u}
  m.cd-=dt;m.p.rotation.y=Math.atan2(p.x-u.x,p.z-u.z);animateMob(m,clock*6*m.tipo.velocidad+m.n,d>1.45?1:0)
  }
  if(health<=0)return menu('lost');
- let done=!mobs.length&&wave==3;
+ let done=wave===3&&!mobs.some(m=>!m.deTematica);
  if(done){goal=p.z<78?new V(76,0,75):new V(74.4,0,291.65);near=Math.hypot(goal.x-p.x,goal.z-p.z);if(p.z>70&&p.x>72)goal=new V(74.4,0,291.65);if(p.z>78&&near<5.2)return menu('won')}
  $('arrow').hidden=!goal;if(goal)$('arrow').style.transform='translate(-50%,-50%) rotate('+(Math.atan2(goal.x-p.x,p.z-goal.z)+yaw)+'rad)';
  $('hp').textContent=health;$('bar').style.width=health+'%';$('blood').style.opacity=ouch*1.8;$('aim').textContent=hit>0?'×':'+';$('aim').style.color=hit>0?'coral':'white';
- $('top').innerHTML='<i>◆</i> '+(p.z>80?'CONGRESO':'PLAZA INDEPENDENCIA')+'<br><br>OLEADA 0'+wave+' / 03';
+ const enFeria=p.x<feriaSur.frente&&p.z>=feriaSur.norte&&p.z<=feriaSur.sur;
+ const zona=enFeria?'FERIA PLAZA SUR':p.z>80?'CONGRESO':'PLAZA INDEPENDENCIA';
+ $('top').innerHTML='<i>◆</i> '+zona+'<br><br>OLEADA 0'+wave+' / 03';
  $('mission').textContent=done?'Llegá a la Casa Histórica':mobs.length+' infectados  ·  '+kills+' bajas';
  $('msg').textContent=reload?'Recargando…':delay>0?'Oleada superada  ·  +22 de salud':done?(p.z<70?'Buscá la salida por Congreso':'Casa Histórica  ·  '+Math.round(Math.hypot(74.4-p.x,291.65-p.z))+' m'):'';
  $('ammo').innerHTML='<small>'+armaActual.nombre.toLocaleUpperCase('es-AR')+' &nbsp;</small> <strong>'+energy+'</strong> / '+armaActual.carga
