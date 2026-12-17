@@ -782,7 +782,8 @@ function frame(now){
  }
  requestAnimationFrame(frame)
 }
-$('load').hidden=true;$('menu').hidden=false;frame(prev);
+frame(prev);
+const plazaRenderizada=true;
 
 
 
