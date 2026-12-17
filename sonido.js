@@ -113,7 +113,24 @@ const audioJuego=(()=>{
   g.gain.exponentialRampToValueAtTime(.00001,t+dur);
   nodo.connect(g);if(esRuido)s.start(t,azar()*4);else s.start(t);s.stop(t+dur+.01)
  }
- function disparo(){
+ function disparo(arma='pulso'){
+  if(arma==='rifle'){
+   emitir('ruido',4900,580,.095,.78,.12);
+   emitir('triangle',145,47,.13,.47,.08);
+   return
+  }
+  if(arma==='prisma'){
+   emitir('triangle',2200,545,.19,.41,-.19);emitir('sine',1820,380,.21,.52,.22);
+   emitir('ruido',5400,680,.18,.5,.18);emitir('sine',145,55,.24,.36);
+   return
+  }
+  if(arma==='volcan'){
+   emitir('ruido',3030,110,.53,.85,.1);
+   emitir('sine',109,31,.65,.89,0,0,.015);
+   emitir('triangle',450,38,.37,.34,-.1,.035);
+   emitir('ruido',1450,155,.64,.49,.25,.08,.025);
+   return
+  }
   let r=.93+azar()*.14;
   emitir('ruido',5200*r,1200,.115,.56,.12);
   emitir('ruido',760*r,115,.51,.86,.02,.004);
@@ -121,6 +138,11 @@ const audioJuego=(()=>{
   emitir('triangle',1210*r,106,.21,.19,.09,.002);
   emitir('sine',2390*r,462,.119,.062,-.08,.006);
   emitir('ruido',2200,550,.22,.24,.3,.071)
+ }
+ function mejora(){
+  for(const [i,f] of [392,494,587,784].entries()){
+   emitir('triangle',f,f*1.015,.22,.27,0,i*.065,.01)
+  }
  }
  function impacto(critico,baja){
   emitir('ruido',970,212,.22,.54,0,.038);
@@ -191,5 +213,5 @@ const audioJuego=(()=>{
    latido=.62+health*.006;for(let t of [0,.16])emitir('sine',78,43,.24,.155,0,t,.015)
   }
  }
- return {play,pausa,disparo,impacto,recarga,listo,oleada,herida,entorno,frase}
+ return {play,pausa,disparo,mejora,impacto,recarga,listo,oleada,herida,entorno,frase}
 })();
