@@ -4,9 +4,17 @@ const audioJuego=(()=>{
  let paso=0,izq=1,crujido=0,voz=0,campana=0,latido=0;
  const azar=Math.random,control=id=>document.getElementById(id);
  const opciones={volumen:72,ambiente:58,silencio:false};
+ let fraseEnCurso=null,intentoFrase=0;
+ const clipsZombie=new Map();
+ function cortarFrase(){
+  intentoFrase++;
+  if(!fraseEnCurso)return;
+  fraseEnCurso.stop();fraseEnCurso=null
+ }
  try{Object.assign(opciones,JSON.parse(localStorage.getItem('astra.audio')))}catch{}
  function nivel(n,v){n.gain.setTargetAtTime(v,ctx.currentTime,.025)}
  function mezclar(){
+  if(opciones.silencio||opciones.volumen===0)cortarFrase();
   for(const id of ['volumen','ambiente']){
    control(id).value=opciones[id];control(id+'Valor').textContent=opciones[id]+'%'
   }
@@ -50,6 +58,10 @@ const audioJuego=(()=>{
   comp.connect(ctx.destination);master=ganancia(comp,0);
   fx=ganancia(master,1);amb=ganancia(master,0);
   ruido=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
+  for(const [frase,clip] of Object.entries(vocesZombie)){
+   const datos=Uint8Array.from(atob(clip),caracter=>caracter.charCodeAt(0));
+   clipsZombie.set(frase,ctx.decodeAudioData(datos.buffer).catch(()=>null))
+  }
   let d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=azar()*2-1;
   // Reflexiones cortas entre fachadas y cola más abierta en la plaza.
   eco=ganancia(master,1);calle=ganancia(master,0);
@@ -76,7 +88,18 @@ const audioJuego=(()=>{
   }
   ctx.resume().catch(()=>{});activo=true;mezclar()
  }
- function pausa(){activo=false;if(ctx)nivel(master,0)}
+ function pausa(){activo=false;if(ctx)nivel(master,0);cortarFrase()}
+ async function frase(texto){
+  if(!activo||opciones.silencio||opciones.volumen<=0)return;
+  cortarFrase();
+  const intento=intentoFrase,clip=await clipsZombie.get(texto);
+  if(!clip||intento!==intentoFrase)return;
+  const linea=ctx.createBufferSource();
+  linea.buffer=clip;linea.playbackRate.value=.85+azar()*.12;
+  linea.connect(ganancia(fx,.9));
+  linea.onended=()=>{if(fraseEnCurso===linea)fraseEnCurso=null};
+  fraseEnCurso=linea;linea.start()
+ }
  // Envolventes programadas en el reloj de audio y variaciones independientes de la simulación.
  function emitir(tipo,f,fin,dur,v,pos=0,ret=0,ataque=.003,bus=fx,q=.8){
   if(!activo||!bus||v<.0001)return;
@@ -168,5 +191,5 @@ const audioJuego=(()=>{
    latido=.62+health*.006;for(let t of [0,.16])emitir('sine',78,43,.24,.155,0,t,.015)
   }
  }
- return {play,pausa,disparo,impacto,recarga,listo,oleada,herida,entorno}
+ return {play,pausa,disparo,impacto,recarga,listo,oleada,herida,entorno,frase}
 })();

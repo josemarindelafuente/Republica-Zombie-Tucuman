@@ -55,9 +55,10 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 #movil{max-width:415px;margin:0 0 1.2vh;padding-left:10px;border-left:2px solid #ff602c;font:500 14px/1.4 "Segoe UI",sans-serif;color:#fff1de;text-shadow:0 1px 4px #000}
 #movil b{color:#ffab80}
 @media(max-height:710px){#title:has(span){font-size:min(12vh,11vw)}#mezcla{margin-top:1.5vh}}
+#fraseZombie{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);max-width:80vw;text-align:center;padding:6px 12px;border-radius:4px;background:#171412d9;color:#ffe2ae;font:700 16px 'Segoe UI',sans-serif}
 </style><body>
 <div id="load">Preparando la plaza…</div><div id="shade"></div>
-<div id="hud" hidden><div id="sinAudio" class="mono" hidden>Sin audio · M</div><div id="mapaCerca" hidden></div><div id="blood"></div><div id="top" class="mono"></div><div id="mission"></div><div id="arrow">↑</div><div id="aim">+</div><div id="msg"></div><div id="stats"><div style="width:180px"><strong id="hp"></strong> &nbsp; SALUD<div id="bar"></div><small id="version">Versión 1.0</small></div><div id="ammo"></div></div></div>
+<div id="hud" hidden><div id="sinAudio" class="mono" hidden>Sin audio · M</div><div id="mapaCerca" hidden></div><div id="blood"></div><div id="top" class="mono"></div><div id="mission"></div><div id="arrow">↑</div><div id="aim">+</div><div id="msg"></div><div id="fraseZombie" hidden></div><div id="stats"><div style="width:180px"><strong id="hp"></strong> &nbsp; SALUD<div id="bar"></div><small id="version">Versión 1.0</small></div><div id="ammo"></div></div></div>
 <section id="menu" hidden><header><i></i><b>JMDF</b><span>26°49′50″ S &nbsp; 65°12′14″ O</span></header>
 <main><div class="mono"><i>◆ &nbsp; SAN MIGUEL DE TUCUMÁN</i> &nbsp; / &nbsp; ARGENTINA</div>
 <h1 id="title">República <em>Zombie</em><span> - Con lechuga, tomate y mucho picante</span></h1>
@@ -74,4 +75,4 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 <div id="visita" hidden><div id="pines"></div><div id="cotas"></div>
 <section><b id="via" class="mono"></b><button id="medir" aria-pressed="true">Medidas</button><button id="pie" aria-pressed="false">A pie</button><a id="street" target="_blank" rel="noopener noreferrer" title="Abrir panorama de referencia en Google Maps">Google Street View ↗</a><button id="volver">Volver al menú</button></section>
 <div><section><button id="prev" aria-label="Anterior">←</button><select id="elegir" aria-label="Elegir fachada"></select><button id="next" aria-label="Siguiente">→</button><span class="mono" id="pos"></span></section><div id="detalle" style="margin-top:12px"></div><small>Catastro de Tucumán · Alturas estimadas · Las imágenes de Street View son de distintas fechas</small></div></div>
-<script src="three.min.js"></script><script src="plano.js"></script><script src="frentes.js"></script><script src="arquitectura.js"></script><script src="sonido.js"></script><script src="juego.js"></script><script src="mapas.js"></script><script src="visita.js"></script></body></html>
+<script src="three.min.js"></script><script src="plano.js"></script><script src="frentes.js"></script><script src="arquitectura.js"></script><script src="voces.js"></script><script src="sonido.js"></script><script src="juego.js"></script><script src="mapas.js"></script><script src="visita.js"></script></body></html>

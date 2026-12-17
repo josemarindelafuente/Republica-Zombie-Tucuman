@@ -5,6 +5,10 @@ Abrí index.html después de extraer el ZIP. También se puede abrir directament
 
 WASD para moverte, mouse para apuntar, clic izquierdo para disparar, Shift para correr, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hacia el portal azul de la Casa Histórica. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
 
+La energía de cada zombi aparece sobre su cabeza después del primer impacto que sobrevive. Los zombis comunes se desarman al caer y dicen una frase al azar. La voz sintética en español viene incluida y funciona sin conexión.
+
+En la primera oleada aparece un zombi payaso en un punto aleatorio de la plaza principal. Es más alto, camina más lento y tiene 7 puntos de energía. Al caer se desarma en silencio.
+
 SONIDO
 El audio se genera localmente al jugar. M silencia o reactiva la mezcla. En el menú y en pausa se pueden ajustar Volumen y Ambiente. El segundo control regula el viento, el fondo grave, las campanas y el fuego. Con auriculares se aprecia la ubicación de los infectados y los incendios. El navegador guarda los ajustes si permite almacenamiento local.
 

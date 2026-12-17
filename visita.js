@@ -58,6 +58,7 @@ function salirVisita(){
  cam.position.copy(anterior.pos);cam.quaternion.copy(anterior.rot);cam.fov=70;cam.updateProjectionMatrix();
  for(let k in ciudad)ciudad[k].visible=true;
  for(let m of mobs)m.p.visible=true;
+ restosZombie.visible=true;
  entorno.visible=embers.visible=dust.visible=sky.visible=true;
  scene.background=null;scene.fog=anterior.niebla;light.color.set(0xffbc78);
  ambiente.color.set(0xffebda);ambiente.intensity=1.45;renderer.shadowMap.enabled=true;
@@ -67,6 +68,7 @@ $('tour').onclick=()=>{
  anterior={pos:cam.position.clone(),rot:cam.quaternion.clone(),niebla:scene.fog};
  visor=true;$('visita').hidden=false;$('menu').hidden=true;
  for(let m of mobs)m.p.visible=false;
+ restosZombie.visible=false;
  entorno.visible=embers.visible=dust.visible=sky.visible=false;
  scene.background=new T.Color(0x9ab6c1);scene.fog=new T.FogExp2(0xdbe0dd,.0018);
  light.color.set(0xffdfaa);ambiente.color.set(0xffffff);ambiente.intensity=1.94;renderer.shadowMap.enabled=false;

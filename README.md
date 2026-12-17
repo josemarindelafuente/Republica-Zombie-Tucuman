@@ -16,6 +16,10 @@ Si recibiste `Republica-Zombie.html`, podés abrir ese archivo directamente. Amb
 
 La versión actual requiere teclado y mouse. La edición móvil está prevista para más adelante.
 
+La energía de cada zombi aparece sobre su cabeza después del primer impacto que sobrevive. Los zombis comunes se desarman al caer y dicen una frase al azar. La voz sintética en español viene incluida y funciona sin conexión.
+
+En la primera oleada aparece un zombi payaso en un punto aleatorio de la plaza principal. Lleva bonete y ropa roja, es más alto, avanza más despacio y tiene 7 puntos de energía. Al caer se desarma en silencio.
+
 ## Controles
 
 | Acción | Tecla o botón |
