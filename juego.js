@@ -495,6 +495,7 @@ let mobs=[];
 const encerrados=[];
 const zombieComun={energia:3,escala:1.12,velocidad:1,hablaAlMorir:true};
 const zombiePayaso={energia:7,escala:1.27,velocidad:.72,hablaAlMorir:false};
+const payasoAzul={...zombiePayaso,velocidad:1.6};
 function crearBarrasZombie(energia){
  return Array.from({length:energia},(_,indice)=>{
   const valor=indice+1,segmento=180/energia;
@@ -590,51 +591,70 @@ for(let i=0;i<verticesBonete.count;i++){
  verticesBonete.setX(i,verticesBonete.getX(i)-.29*(verticesBonete.getY(i)+.5))
 }
 bonetePayaso.computeVertexNormals();
-function vestirPayaso(body,head,limbs){
- const rojo=0xb92429,granate=0x67191e,dorado=0xc89754,blanco=0xd7cfc0;
+function vestirPayaso(body,head,limbs,azul){
+ const tela=azul?0x1554dd:0xb92429,oscuro=azul?0x0d1a53:0x67191e;
+ const ribete=azul?0x81c6ff:0xc89754,franja=azul?0x3582ff:0xd2443d;
+ const blanco=azul?0xc3d3e2:0xd7cfc0;
  const bonete=group(head,0,.29,-.02);
- part(bonete,0,.33,0,.39,.66,.40,rojo,bonetePayaso);
- part(bonete,0,.012,0,.405,.044,.415,dorado,round);
- part(head,0,.047,.24,.085,.071,.072,granate,ball);
+ part(bonete,0,.33,0,.39,.66,.40,tela,bonetePayaso);
+ part(bonete,0,.012,0,.405,.044,.415,ribete,round);
+ part(head,0,.047,.24,.085,.071,.072,oscuro,ball);
  for(const lado of [-1,1]){
-  part(head,lado*.132,.044,.181,.089,.095,.051,0xd1b8b4,ball);
-  part(head,lado*.09,.18,.203,.124,.051,.034,0x4a282d,cube,lado*.24);
-  part(body,lado*.216,.69,.034,.36,.135,.479,granate,ball,lado*.31);
-  part(body,lado*.185,.27,.178,.026,.43,.024,0xd2443d,cube,lado*.22)
+  part(head,lado*.132,.044,.181,.089,.095,.051,azul?0x56638f:0xd1b8b4,ball);
+  part(head,lado*.09,.18,.203,.124,.051,.034,azul?0x090c1c:0x4a282d,cube,lado*.24);
+  part(body,lado*.216,.69,.034,.36,.135,.479,oscuro,ball,lado*.31);
+  part(body,lado*.185,.27,.178,.026,.43,.024,franja,cube,lado*.22)
  }
- part(body,0,.054,0,.62,.085,.4,granate);
- for(const y of [.29,.44,.57])part(body,0,y,.191,.07,.073,.04,dorado,ball);
+ part(body,0,.054,0,.62,.085,.4,oscuro);
+ for(const y of [.29,.44,.57])part(body,0,y,.191,.07,.073,.04,ribete,ball);
  for(const [brazo,pierna] of limbs){
-  part(brazo,0,-.445,.014,.215,.126,.248,dorado,round);
-  part(brazo,0,-.49,.014,.214,.024,.246,granate,round);
+  part(brazo,0,-.445,.014,.215,.126,.248,ribete,round);
+  part(brazo,0,-.49,.014,.214,.024,.246,oscuro,round);
   part(brazo,0,-.78,.058,.185,.212,.191,blanco);
-  part(pierna,0,-.36,.141,.029,.639,.021,0xd2443d,cube,-.09);
-  part(pierna,0,-.785,.113,.291,.193,.49,granate,ball)
+  part(pierna,0,-.36,.141,.029,.639,.021,franja,cube,-.09);
+  part(pierna,0,-.785,.113,.291,.193,.49,oscuro,ball)
+ }
+ if(!azul)return;
+ // Maquillaje de arlequín, sonrisa curva y gorguera plisada.
+ part(bonete,-.113,.66,0,.12,.13,.12,blanco,ball);
+ for(const lado of [-1,1]){
+  part(head,lado*.21,.19,-.035,.2,.24,.29,tela,ball);
+  part(head,lado*.092,.072,.205,.031,.114,.017,0x10122b,cube,lado*.18);
+  part(head,lado*.112,-.031,.222,.132,.061,.03,0x380d25,cube,lado*.53)
+ }
+ for(let i=-3;i<=3;i++){
+  const y=-.055+i*i*.0037;
+  part(head,i*.036,y,.243,.034,.062,.024,0xffedcc,bonetePayaso,PI)
+ }
+ for(let i=0;i<12;i++){
+  const a=2*PI*i/12;
+  part(body,.244*Math.cos(a),.731,.118+.207*Math.sin(a),.163,.113,.166,i%2?ribete:blanco,ball)
  }
 }
 function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
- const esPayaso=tipo===zombiePayaso;
+ const azul=tipo===payasoAzul,esPayaso=azul||tipo===zombiePayaso;
  const p=group(scene,x,0,z),body=group(p,0,.86,0),head=group(body,0,.88,.12),limbs=[];
- const skin=esPayaso?0xd7cfc0:0x888a70;
- const shirt=esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4];
- const pantalon=esPayaso?0x861b24:0x292833;
+ const skin=azul?0xc3d3e2:esPayaso?0xd7cfc0:0x888a70;
+ const shirt=azul?0x1545c3:esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4];
+ const pantalon=azul?0x112d81:esPayaso?0x861b24:0x292833;
  part(body,0,.37,0,.59,.76,.36,shirt,cube,.07);part(body,.09,.5,.186,.19,.38,.02,0x511e17,cube,-.34);
  for(let j=0;j<5;j++)part(body,-.22+j*.112,.04,.022,.108,.12+rand()*.17,.34,shirt,cube,rand()*.28);
  part(body,-.125,.49,.185,.123,.12,.02,0x35282a,cube,.32);
  part(body,0,.76,0,.22,.27,.24,skin);
  part(head,0,.13,0,.39,.48,.42,skin,ball);part(head,0,.06,.04,.304,.32,.29,skin);
- for(let j=0;j<4;j++)part(head,-.073+j*.042,-.041,.223,.031,.038,.012,0xc6b892);
+ if(!azul)for(let j=0;j<4;j++)part(head,-.073+j*.042,-.041,.223,.031,.038,.012,0xc6b892);
  part(head,0,.049,.202,.052,.094,.065,skin,ball);
  part(head,0,-.063,.2,.21,.11,.035,0x300e0c,cube,-.12);
  part(head,0,.28,-.03,.4,.16,.36,0x342927,ball);
  for(let s of [-1,1]){
- part(head,.087*s,.126,.173,.132,.104,.06,0x342523,cube,s*.17);part(head,.084*s,.12,.21,.067,.043,.016,0xff7228,cube,0,true);
+ part(head,.087*s,.126,.173,.132,.104,.06,azul?0x080b19:0x342523,cube,s*.17);
+ part(head,.084*s,.12,.21,.067,.043,.016,azul?0x60faff:0xff7228,cube,azul?s*.26:0,true);
  let arm=group(body,.35*s,.62,0),leg=group(p,s*.154,.89,0);limbs.push([arm,leg,s]);arm.rotation.z=s*.16;
  part(arm,0,-.19,0,.192,.42,.235,shirt);part(arm,0,-.535,.05,.145,.41,.16,skin,cube,.08*s);for(let j=0;j<4;j++)part(arm,-.065+j*.042,-.92,.08,.032,.14+rand()*.045,.049,skin,cube,j*.09-.16);
  part(arm,0,-.78,.057,.18,.21,.175,0x65342a);
  part(leg,0,-.42,0,.25,.86,.27,pantalon);part(leg,0,-.79,.06,.27,.2,.42,0x231e1d)
  }
- if(esPayaso)vestirPayaso(body,head,limbs);
+ if(esPayaso)vestirPayaso(body,head,limbs,azul);
  part(p,0,.067,0,1,.016,.72,0x38312c,round);
  const barras=esPayaso?barrasPayaso:barrasZombie;
  const barra=new T.Sprite(barras[tipo.energia-1]);
@@ -1014,8 +1034,35 @@ function ubicarPayaso(origen){
  }
  return disponibles[Math.floor(Math.random()*disponibles.length)]
 }
+function segundaOleada(p){
+ // Usar el recorrido desde el inicio de la plaza incluso si el jugador está lejos.
+ flow({x:-16,z:-44});
+ const lugares=[];
+ // Una posición por sector de cinco metros, con margen para los obstáculos.
+ for(let z=-55;z<=55;z+=5){
+  for(let x=-55;x<=55;x+=5){
+   const u=x+Math.random()*2-1,v=z+Math.random()*2-1;
+   const distancia=Math.hypot(u-p.x,v-p.z);
+   if(distancia<15||nav[idx(u,v)]<0||!free(u,v,1))continue;
+   if(mobs.some(m=>Math.hypot(u-m.p.position.x,v-m.p.position.z)<2.5))continue;
+   lugares.push({x:u,z:v,orden:distancia+Math.random()*24})
+  }
+ }
+ lugares.sort((a,b)=>a.orden-b.orden);
+ // Los siete ritmos de marcha originales se repiten al ampliar la oleada.
+ for(let i=0;i<30;i++){
+  const {x,z}=lugares[i];
+  const azul=i>=28;
+  zombie(x,z,azul?5+i%2:i%7,azul?payasoAzul:zombieComun)
+ }
+}
 function spawn(){
- wave++;let p=cam.position;
+ wave++;
+ if(wave===2)segundaOleada(cam.position);
+ else oleadaNormal(cam.position);
+ audioJuego.oleada()
+}
+function oleadaNormal(p){
  for(let i=0;i<3+wave*2;i++){
  if(wave===1&&i===4){
   const punto=ubicarPayaso(p);
@@ -1024,7 +1071,6 @@ function spawn(){
  let x,z;for(let k=0;k<500;k++){let a=rand()*6.28,r=14+rand()*16;x=p.x+Math.sin(a)*r;z=p.z+Math.cos(a)*r;if(free(x,z,1))break;if(k==499){x=76;z=p.z-15}}
  if(i===0&&wave===1){x=-18.3;z=-61}zombie(x,z,i)
  }
- audioJuego.oleada()
 }
 function start(){
  portalDeLlegada=null;
