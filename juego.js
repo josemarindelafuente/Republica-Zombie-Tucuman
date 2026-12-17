@@ -416,10 +416,10 @@ for(let [w,h,d,y,z,c] of [[.26,.22,.69,0,0,0x22262a],[.22,.15,.45,.065,-.26,0x53
 for(let s of [-1,1])for(let i=0;i<5;i++)part(modeloPulso,.131*s,.04,.18-i*.078,.012,.066,.039,0xff752b,cube,0,true);
 part(modeloPulso,-.141,-.114,-.13,.19,.2,.31,0x322820,ball);part(modeloPulso,-.241,-.21,.12,.21,.21,.6,0x433e34).rotation.y=-.35;
 const armas=[
- {id:'pulso',nombre:'Pulso',modelo:modeloPulso,carga:24,intervalo:.145,danio:1,critico:3,color:0x8eeeff,boca:[0,.03,-.65],ancho:.035,duracion:.075,radio:0},
- {id:'rifle',nombre:'Rifle de campo',modelo:modelosMejora.rifle,carga:12,intervalo:.29,danio:4,critico:6,color:0xffdc76,boca:[0,.055,-.83],ancho:.018,duracion:.065,radio:0},
- {id:'prisma',nombre:'Prisma de Ají',modelo:modelosMejora.prisma,carga:18,intervalo:.12,danio:2,critico:4,color:0xd87dff,boca:[0,.10,-.65],ancho:.052,duracion:.15,radio:0},
- {id:'volcan',nombre:'Volcán de Picante',modelo:modelosMejora.volcan,carga:8,intervalo:.42,danio:4,critico:6,color:0xff813f,boca:[0,.05,-.75],ancho:.13,duracion:.24,radio:2.7}
+ {id:'pulso',nombre:'Pulso',modelo:modeloPulso,carga:24,intervalo:.145,color:0x8eeeff,boca:[0,.03,-.65],ancho:.035,duracion:.075,radioVisual:0},
+ {id:'rifle',nombre:'Rifle de campo',modelo:modelosMejora.rifle,carga:12,intervalo:.29,color:0xffdc76,boca:[0,.055,-.83],ancho:.018,duracion:.065,radioVisual:0},
+ {id:'prisma',nombre:'Prisma de Ají',modelo:modelosMejora.prisma,carga:18,intervalo:.145,color:0xd87dff,boca:[0,.10,-.65],ancho:.052,duracion:.15,radioVisual:0},
+ {id:'volcan',nombre:'Volcán de Picante',modelo:modelosMejora.volcan,carga:8,intervalo:.42,color:0xff813f,boca:[0,.05,-.75],ancho:.13,duracion:.24,radioVisual:2.7}
 ];
 let armaActual=armas[0];
 for(const arma of armas.slice(1))arma.modelo.visible=false;
@@ -458,7 +458,7 @@ let siguiente=0,tiempoPulso=0,tiempoOnda=0;
 const destinoPulso=new V();
 function pulso(dist,acierto,critico){
  const mejorada=armaActual!==armas[0];
- ray.ray.at(acierto&&mejorada?dist:Math.min(34,dist),destinoPulso);
+ ray.ray.at(acierto?dist:alcanceDisparo,destinoPulso);
  tiempoPulso=armaActual.duracion;
  if(!acierto)return;
  if(mejorada){
@@ -514,7 +514,7 @@ function efectos(dt){
  onda.visible=tiempoOnda>0;
  if(onda.visible){
   const opacidad=tiempoOnda/.46;
-  const alcance=armaActual.radio||1.35;
+  const alcance=armaActual.radioVisual||1.35;
   onda.scale.setScalar(.23+(1-opacidad)*alcance*2);
   luzImpacto.intensity=13*opacidad;
   for(const anillo of anillosImpacto)anillo.material.opacity=opacidad*.85;
@@ -529,6 +529,30 @@ function efectos(dt){
 function limite(calle,v,signo){
  const f=frentes.find(f=>f.s===calle&&v>=f.a[1]-.04&&v<=f.b[1]+.04);
  return f?f.a[0]+(f.b[0]-f.a[0])*(v-f.a[1])/(f.b[1]-f.a[1])+signo*.7:signo>0?71.8:80.1
+}
+// El plano usa X hacia el este y Z hacia el sur, igual que la escena.
+const senderos=[];
+for(const camino of plano){
+ for(let i=1;i<camino.length;i++){
+  const [x,z]=camino[i-1],[u,v]=camino[i];
+  if(Math.max(Math.abs(x-12),Math.abs(z),Math.abs(u-12),Math.abs(v))<=59){
+   senderos.push('M'+(x-12)+' '+z+'L'+(u-12)+' '+v)
+  }
+ }
+}
+$('senderosMapa').setAttribute('d',senderos.join(' '));
+$('fachadasMapa').setAttribute('d',frentes.map(f=>'M'+f.a.join(' ')+'L'+f.b.join(' ')).join(' '));
+const bordesCongreso=[[],[]];
+for(let z=78;z<=306;z++){
+ bordesCongreso[0].push(limite(z<236?'A':'C',z,1)+' '+z);
+ bordesCongreso[1].push(limite(z<236?'B':'D',z,-1)+' '+z)
+}
+$('calleCongreso').setAttribute('d','M'+bordesCongreso[0].concat(bordesCongreso[1].reverse()).join('L')+'Z');
+function actualizarMinimapa(p){
+ // La plaza queda entera en el encuadre inicial. El mapa acompaña la salida por Congreso.
+ const centroX=Math.max(0,p.x-66),centroZ=Math.max(0,p.z-58);
+ $('planoHud').setAttribute('viewBox',[centroX-95,centroZ-95,190,190].join(' '));
+ $('jugadorMapa').setAttribute('transform','translate('+p.x+' '+p.z+') rotate('+(-yaw*180/PI)+')')
 }
 function free(x,z,r=.41){
  let dentro=x>-78.25+r&&x<78.45-r&&z>-77.49+r&&z<79.72-r;
@@ -692,7 +716,9 @@ window.addEventListener('wheel',e=>{
 renderer.domElement.onmousedown=e=>{if(mode=='run'&&e.button==0)firing=true};onmouseup=()=>firing=false;
 onblur=()=>{if(mode=='run')menu('pause')};
 function charge(){reload=1.15;audioJuego.recarga()}
+const alcanceDisparo=20; // Metros desde la cámara hasta el punto de impacto.
 const ray=new T.Raycaster();
+ray.far=alcanceDisparo;
 function daniarZombie(zombi,danio,critico){
  zombi.life-=danio;
  zombi.body.rotation.x=-.35;
@@ -718,14 +744,7 @@ function shoot(){
  pulso(nearest,!!target,critical);
  if(!target)return;
  hit=.15;
- daniarZombie(target,critical?armaActual.critico:armaActual.danio,critical);
- if(armaActual.radio>0){
-  for(const zombi of [...mobs]){
-   if(zombi===target)continue;
-   const {x,y,z}=zombi.p.position;
-   if(Math.hypot(x-destinoPulso.x,y+1-destinoPulso.y,z-destinoPulso.z)<armaActual.radio)daniarZombie(zombi,2,false)
-  }
- }
+ daniarZombie(target,critical?3:1,critical);
 }
 function animateMob(m,t,speed){
  m.body.position.y=.88+Math.sin(t*2)*.043;m.body.rotation.z=.09*Math.sin(t);m.head.rotation.z=.24*Math.cos(t*.5);
@@ -740,7 +759,7 @@ function update(dt){
  actualizarMilanesas(p,dt);
  audioJuego.entorno(dt,Math.hypot(px-p.x,pz-p.z));
  if(dx||dz)step+=speed*2;p.y=1.77+.036*Math.sin(step);
- cam.rotation.set(pitch,yaw,0,'YXZ');mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
+ cam.rotation.set(pitch,yaw,0,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){energy=armaActual.carga;audioJuego.listo()}}
  if(firing&&cd<=0&&!reload)shoot();
  const retroceso=Math.min(.18,Math.max(0,cd));
