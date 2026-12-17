@@ -239,12 +239,217 @@ for(let i=0;i<2200;i++){
  b(root,x,.046,z,rand()*.47,.02,rand()*.32,[0x563c2b,0xc3a887,0x2a2726][i%3]).rotation.y=rand()*6
 }
 // Volúmenes de fondo fuera del perímetro
-for(let [x,z,a,width,alto] of [[-104,83,PI,45,30],[105,-80,0,50,18],[102,221,0,29,18],[51,221,0,34,14],[51,237,PI,35,10],[104,238,PI,33,9],[94,315,-PI/2,22,13],[68,317,PI/2,20,12]]){
+for(let [x,z,a,width,alto] of [[-104,83,PI,45,30],[105,-80,0,50,18],[102,221,0,29,18],[51,221,0,34,14],[51,237,PI,35,10],[104,238,PI,33,9]]){
  let f=group(root,x,0,z,a);
  b(f,0,alto/2,-6,width,alto,12,stone);
  for(let j=0;j<alto-2;j+=3.51){b(f,0,j+.1,.2,width,.29,.48,cream);for(let i=1;i<width/3.3;i++)b(f,-width/2+i*3.3,j+1.83,0,1.73,2.15,.23,dark)}
 }
+// Paseo Congresal. Dos accesos entre los canteros y una galería de puestos.
+const canteros=[[237,242],[248,262],[268,277]];
+ground(64,257,17,41,.022,'#ba9570',true);
+b(root,56,2,257,1,4,41,cream);
+for(const z of [237,277])b(root,64,1.7,z,16,3.4,.35,stone);
+for(const [inicio,fin] of canteros){
+ const z=(inicio+fin)/2;
+ block(68,z,6,fin-inicio);
+ b(root,68,.18,z,6,.36,fin-inicio,cream);
+ b(root,68,.39,z,5.6,.12,fin-inicio-.4,0x606337);
+ tree(68,z,false);
+ for(let i=inicio+1;i<fin;i+=1.3){
+  for(const x of [65.7,70.3]){
+   b(root,x,.65,i,1,.7,1.3,0x53623a,ball);
+   b(root,x,.96,i,.46,.28,.5,0xcf5c45,ball)
+  }
+ }
+}
+for(const z of [245,265]){
+ const acceso=group(root,71.7,0,z,PI/2);
+ for(const lado of [-1,1]){
+  b(acceso,lado*2.65,1.75,0,.28,3.5,.28,iron);
+  block(71.7,z+lado*2.65,.32,.32)
+ }
+ sign(acceso,0,3.21,.16,5.7,.84,'PASEO DE LOS ARTESANOS','#265454');
+ b(acceso,0,3.68,0,6,.14,.65,red);
+ lamp(64.6,z+2.4)
+}
+for(let i=0;i<9;i++){
+ const puesto=group(root,58,0,239.4+i*4.4,PI/2);
+ const tela=[0x256662,0xb65937,0xca913c][i%3];
+ b(puesto,0,.52,1.01,4.18,1,.86,0x784129);
+ b(puesto,0,1.04,1.01,4.27,.1,1,stone);
+ for(const lado of [-1,1]){
+  b(puesto,2.06*lado,1.65,1.51,.14,3.3,.14,iron);
+  b(puesto,0,3.48,.5+lado*1.1,4.4,.17,2.32,red).rotation.x=lado*.29
+ }
+ b(puesto,0,2.92,2.64,4.32,.38,.09,tela);
+ for(let j=-2;j<=2;j++){
+  const x=j*.71;
+  b(puesto,x,1.96,-1.39,.68,1.95,.1,j%2?tela:cream);
+  for(const y of [1.37,1.53,2.44])b(puesto,x,y,-1.31,.68,.09,.06,j%2?cream:red);
+  b(puesto,x,1.29,1,.44,.45,.44,j%2?red:stone,ball);
+  b(puesto,x,1.51,1,.21,.18,.21,red,round)
+ }
+}
+// Último tramo peatonal y cruce de San Lorenzo.
+ground(78,340,14,60,.01,'#bc997b',true);
+ground(80,378,95,16,.01,'#575454');
+for(let z=310;z<370;z+=2){
+ for(const x of [74,82])b(root,x,.025,z,.58,.02,.58,0x835541).rotation.y=PI/4
+}
+function frenteSur(x,z,angulo,ancho,alto,color){
+ const f=group(root,x,0,z,angulo);
+ b(f,0,alto/2,-6,ancho,alto,12,color);
+ for(const y of [.35,4.1,alto-.4,alto])b(f,0,y,.09,ancho,.24,.49,cream);
+ const n=Math.round(ancho/3.3),paso=ancho/n;
+ for(let i=0;i<n;i++){
+  const u=(i+.5)*paso-ancho/2;
+  b(f,u,1.72,.09,paso*.78,3.4,.15,0x233539);
+  b(f,u,1.69,.21,.11,3.38,.13,iron);
+  b(f,u,3.48,.72,paso*.96,.13,1.59,color===stone?0x285953:red).rotation.x=.27;
+  for(let y=5.78;y<alto-1;y+=3.25){
+   b(f,u,y,.1,1.84,2.46,.26,cream);
+   b(f,u,y,.25,1.51,2.19,.11,dark);
+   b(f,u,y-.97,.56,2.02,.14,1.12,stone);
+   for(let j=-4;j<=4;j++)b(f,u+j*.22,y-.49,1,.045,.98,.05,iron);
+   b(f,u,y,1,2,.07,.08,iron)
+  }
+ }
+}
+for(const [inicio,fin,h,color] of [[307.6,314.65,6,cream],[314.65,326.25,8,stone],[326.25,337.24,11,0xc2815a],[337.24,348.38,8,0xe4cfa0]]){
+ frenteSur(71.3,(inicio+fin)/2,PI/2,fin-inicio,h,color)
+}
+frenteSur(84.6,315,-PI/2,19.8,11,stone);
+frenteSur(84.6,332,-PI/2,14.2,8,0xe4bb8b);
+frenteSur(84.6,353.55,-PI/2,28.9,6,cream);
+frenteSur(100.6,370,PI,32,8,stone);
+frenteSur(78,392,PI,84,11,cream);
+ground(62,359,20,21,.02,'#b5a78e',true);
+b(root,52,2.5,359,1,5,22,cream);
+b(root,61.5,2.5,348.5,19,5,.42,stone);
+for(const z of [352,359,366]){
+ tree(55,z,false);
+ b(root,58,1.6,z,.32,3.2,4,0x8e4b32);
+ block(58,z,.4,4);
+ sign(root,58.19,2,z,3.6,.7,String(1810+(z-352)/7*3),'#81452f').rotation.y=PI/2
+}
+for(const z of [314,333,353,369])lamp(82.9,z);
+for(let i=0;i<9;i++)b(root,78,.03,371+i*1.7,5,.02,.76,cream);
+b(root,73,1.7,370,.12,3.4,.12,iron);
+block(73,370,.2,.2);
+sign(root,73,3.18,369.9,3.48,.58,'SAN LORENZO').rotation.y=PI;
+sign(root,73.1,2.54,370,3.48,.58,'CONGRESO').rotation.y=PI/2;
 const entorno=batch(root);
+
+// La normal de cada arco apunta a la salida libre hacia la calle.
+const portales=group(scene);
+portales.visible=false;
+const extremosPortal=[
+ {x:-74.5,z:54,nx:1,nz:0,nombre:'La Pizzada'},
+ {x:62.4,z:265,nx:1,nz:0,nombre:'Paseo de los Artesanos'},
+ {x:57.91,z:-74.5,nx:0,nz:1,nombre:'Casapan'}
+];
+const tiempoPortal={value:0};
+function crearArco(){
+ const arco=new T.Group();
+ const campo=new T.ShaderMaterial({
+  uniforms:{tiempo:tiempoPortal},side:T.DoubleSide,transparent:true,depthWrite:false,
+  vertexShader:`
+   varying vec2 punto;
+   void main(){
+    punto=position.xy;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   uniform float tiempo;
+   varying vec2 punto;
+   void main(){
+    float r=length(punto);
+    if(r>2.25)discard;
+    float a=atan(punto.y,punto.x);
+    float distancia=abs(r-1.54);
+    float borde=exp(-distancia*8.);
+    float onda=sin(a*3.+r*9.-tiempo*2.8)+.35*sin(a*7.-tiempo*2.+r*12.);
+    float hilo=pow(.5+.5*cos(r*24.+onda*3.-tiempo*4.),6.);
+    float interior=1.-smoothstep(1.47,1.54,r);
+    vec3 color=mix(vec3(.13,.06,.49),vec3(.04,.72,.95),.5+.32*onda);
+    color+=vec3(.24,.55,.8)*hilo+vec3(.5,1.,1.)*borde;
+    float alpha=interior*(.52+.27*hilo)+borde;
+    // Los destellos atraviesan el borde y se apagan a distinta altura.
+    for(int i=0;i<16;i++){
+     float k=float(i);
+     float fase=fract(tiempo*.61+k*.618);
+     float ang=k*2.4+tiempo*.43;
+     vec2 centro=vec2(cos(ang),sin(ang))*(1.34+fase*.66);
+     vec2 d=abs(punto-centro);
+     float luz=sin(fase*3.14159)*exp(-min(d.x,d.y)*96.-max(d.x,d.y)*12.);
+     color+=vec3(2.,2.,1.6)*luz;
+     alpha+=luz*3.;
+    }
+    gl_FragColor=vec4(color,clamp(alpha,0.,1.));
+   }`
+ });
+ const disco=new T.Mesh(new T.PlaneGeometry(4.5,4.5),campo);
+ disco.position.y=1.81;
+ arco.add(disco);
+ const aro=group(arco,0,1.81,0);
+ const segmento=new T.TorusGeometry(1.72,.105,8,18,PI/3-.1);
+ const guia=new T.TorusGeometry(1.85,.024,6,18,PI/3-.29);
+ for(let i=0;i<6;i++){
+  part(aro,0,0,0,1,1,1,0x314354,segmento,i*PI/3+.05);
+  part(aro,0,0,0,1,1,1,0x65ffff,guia,i*PI/3+.145,true)
+ }
+ part(arco,0,.1,0,3,.17,1.6,0x263540,round);
+ part(arco,0,.19,0,2.72,.025,1.41,0x53eaff,round,0,true);
+ part(arco,0,.22,0,2.51,.05,1.22,0x132736,round);
+ return arco
+}
+const modeloPortal=crearArco();
+for(const {x,z,nx,nz} of extremosPortal){
+ const arco=modeloPortal.clone();
+ arco.position.set(x,0,z);arco.rotation.y=Math.atan2(nx,nz);
+ portales.add(arco);
+ const marca=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ marca.setAttribute('cx',x);marca.setAttribute('cy',z);
+ marca.setAttribute('r',5);marca.setAttribute('fill','#12334c');
+ marca.setAttribute('stroke','#65ffff');marca.setAttribute('stroke-width',2.5);
+ $('jugadorMapa').before(marca)
+}
+const avisoPortal=$('avisoPortal');
+let portalDeLlegada=null;
+function actualizarPortales(p,dx,dz){
+ for(const [i,origen] of extremosPortal.entries()){
+  const x=p.x-origen.x,z=p.z-origen.z;
+  if(x*x+z*z>36)continue;
+  const frente=x*origen.nx+z*origen.nz;
+  const lateral=x*origen.nz-z*origen.nx;
+  // Entrar por detrás recorre el circuito en sentido inverso.
+  const sentido=frente>=0?1:-1;
+  const destino=extremosPortal[(i+sentido+extremosPortal.length)%extremosPortal.length];
+  if(Math.abs(frente)>.48||Math.abs(lateral)>1.22){
+   // Al salir, esperar a que el jugador se vuelva o retroceda hacia el aro.
+   if(origen===portalDeLlegada&&frente>=1.59&&x*Math.sin(yaw)+z*Math.cos(yaw)<=0)return;
+   portalDeLlegada=null;
+   const texto='Portal → '+destino.nombre;
+   if(avisoPortal.textContent!==texto)avisoPortal.textContent=texto;
+   return
+  }
+  avisoPortal.textContent='';
+  portalDeLlegada=destino;
+  // La llegada queda fuera del umbral, incluso con el personaje quieto.
+  p.x=destino.x+1.6*destino.nx;
+  p.z=destino.z+1.6*destino.nz;
+  // La dirección de marcha apunta hacia afuera aun si se cruza de espaldas.
+  yaw=(dx||dz?Math.atan2(dz,dx):-PI/2)-Math.atan2(destino.nz,destino.nx);
+  pitch=0;
+  limpiarEfectos();
+  audioJuego.teletransporte();
+  $('destelloPortal').textContent=destino.nombre;
+  $('destelloPortal').animate([{opacity:1},{opacity:.8,offset:.3},{opacity:0}],1100);
+  return
+ }
+ portalDeLlegada=null;
+ if(avisoPortal.textContent)avisoPortal.textContent=''
+}
 let embers=new T.InstancedMesh(ball,bright,flames.length*52);embers.frustumCulled=false;scene.add(embers);
 let dummy=new T.Object3D();
 function fireFX(time){
@@ -526,7 +731,15 @@ function efectos(dt){
  }
 }
 // Límites interpolados por frente. El lateral de la Catedral también delimita Congreso.
+const finCongreso=382;
 function limite(calle,v,signo){
+ if(v>=370)return signo>0?52:94;
+ if(signo>0){
+  if(v>=349)return 59;
+  if(v>=278&&v<308)return 74.5;
+  if(v>=308)return 72;
+  if(v>=238&&v<=276)return 59.65
+ }else if(v>=305)return 83.6;
  const f=frentes.find(f=>f.s===calle&&v>=f.a[1]-.04&&v<=f.b[1]+.04);
  return f?f.a[0]+(f.b[0]-f.a[0])*(v-f.a[1])/(f.b[1]-f.a[1])+signo*.7:signo>0?71.8:80.1
 }
@@ -541,9 +754,16 @@ for(const camino of plano){
  }
 }
 $('senderosMapa').setAttribute('d',senderos.join(' '));
-$('fachadasMapa').setAttribute('d',frentes.map(f=>'M'+f.a.join(' ')+'L'+f.b.join(' ')).join(' '));
+$('fachadasMapa').setAttribute('d',frentes.filter(f=>f.k!=='feria').map(f=>'M'+f.a.join(' ')+'L'+f.b.join(' ')).join(' '));
+for(const [inicio,fin] of canteros){
+ const jardin=document.createElementNS('http://www.w3.org/2000/svg','rect');
+ jardin.setAttribute('x',65);jardin.setAttribute('y',inicio);
+ jardin.setAttribute('width',6);jardin.setAttribute('height',fin-inicio);
+ jardin.setAttribute('fill','#455d50');
+ $('calleCongreso').after(jardin)
+}
 const bordesCongreso=[[],[]];
-for(let z=78;z<=306;z++){
+for(let z=78;z<=finCongreso;z++){
  bordesCongreso[0].push(limite(z<236?'A':'C',z,1)+' '+z);
  bordesCongreso[1].push(limite(z<236?'B':'D',z,-1)+' '+z)
 }
@@ -557,7 +777,7 @@ function actualizarMinimapa(p){
 function free(x,z,r=.41){
  let dentro=x>-78.25+r&&x<78.45-r&&z>-77.49+r&&z<79.72-r;
  if(!dentro){
-  if(z<78||z>306-r)return false;
+  if(z<78||z>finCongreso-r)return false;
   if(z>221+r&&z<236-r){if(x<62+r||x>92-r)return false}
   else{
    let oeste=z<236?limite('A',z,1):limite('C',z,1),este=z<236?limite('B',z,-1):limite('D',z,-1);
@@ -567,8 +787,8 @@ function free(x,z,r=.41){
  for(let a of blocks)if(x>a[0]-r&&x<a[2]+r&&z>a[1]-r&&z<a[3]+r)return false;return true
 }
 function move(p,x,z){if(free(p.x+x,p.z))p.x+=x;if(free(p.x,p.z+z))p.z+=z}
-const idx=(x,z)=>Math.round(x)+99+200*(Math.round(z)+82),nav=new Int32Array(200*394),pass=nav.slice(),queue=nav.slice(),dirs=[1,-1,200,-200];
-for(let z=-80;z<=306;z++)for(let x=-80;x<=93;x++)pass[idx(x,z)]=+free(x,z,.53);
+const idx=(x,z)=>Math.round(x)+99+200*(Math.round(z)+82),nav=new Int32Array(200*(finCongreso+85)),pass=nav.slice(),queue=nav.slice(),dirs=[1,-1,200,-200];
+for(let z=-80;z<=finCongreso;z++)for(let x=-80;x<=95;x++)pass[idx(x,z)]=+free(x,z,.53);
 let last=-1;
 function flow(p){
  let start=idx(p.x,p.z);if(!pass[start])start=dirs.map(d=>start+d).find(k=>pass[k])??start;if(last===start)return;last=start;nav.fill(-1);nav[start]=0;queue[0]=start;
@@ -672,12 +892,15 @@ function spawn(){
  audioJuego.oleada()
 }
 function start(){
+ portalDeLlegada=null;
+ avisoPortal.textContent='';
  clear();cam.position.set(-16,1.77,-44);yaw=.125;pitch=0;wave=kills=cd=reload=hit=ouch=delay=0;
  inventario.clear();equipar(armas[0]);health=100;
  premiosMilanesa.clear();milanesas.length=0;tiempoMejora=0;cartelMejora.hidden=true;
  distribuirMilanesas(cam.position);spawn()
 }
 function menu(state){
+ portales.visible=false;
  mapas.cerrar();audioJuego.pausa();limpiarEfectos();
  mode=state;firing=false;keys={};$('menu').hidden=false;$('hud').hidden=true;tool.visible=false;
  $('title').innerHTML=state=='pause'?'EN<br><em>PAUSA</em>':state=='won'?'ZONA<br><em>SEGURA</em>':'CAÍSTE<br><em>EN LA PLAZA</em>';
@@ -688,6 +911,7 @@ $('keys').onclick=()=>$('help').hidden=false;$('closeHelp').onclick=()=>$('help'
 $('play').onclick=()=>{
  $('help').hidden=true;audioJuego.play();if(mode!='pause')start();
  mode='run';$('hud').hidden=false;$('menu').hidden=true;tool.visible=true;
+ portales.visible=true;
  renderer.domElement.requestPointerLock?.()?.catch(()=>{})
 };
 document.onpointerlockchange=()=>{if(!document.pointerLockElement&&mode=='run')menu('pause')};
@@ -756,8 +980,10 @@ function update(dt){
  let p=cam.position,dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0),speed=(keys.ShiftLeft||keys.ShiftRight?9:5.4)*dt/Math.max(1,Math.hypot(dx,dz));
  const px=p.x,pz=p.z;
  move(p,(Math.cos(yaw)*dx+Math.sin(yaw)*dz)*speed,(Math.cos(yaw)*dz-Math.sin(yaw)*dx)*speed);
- actualizarMilanesas(p,dt);
  audioJuego.entorno(dt,Math.hypot(px-p.x,pz-p.z));
+ tiempoPortal.value=clock;
+ actualizarPortales(p,dx,dz);
+ actualizarMilanesas(p,dt);
  if(dx||dz)step+=speed*2;p.y=1.77+.036*Math.sin(step);
  cam.rotation.set(pitch,yaw,0,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){energy=armaActual.carga;audioJuego.listo()}}

@@ -872,43 +872,9 @@ function construirCiudad(){
   pared(h,0xeba898);lineas(.9,4.42);faja(.43,0xb1685b,.84,.18);cornisa(h);faja(4.52);
   serie(3,w-1,(x,j)=>{if(j==2)portal(x,0,1.89,3.43,0,0,0x235346);else{vano(x,.96,1.45,2.63,0,0,C,0x214638);reja(x,.96,.39,1.44,2.57)}vano(x,5,1.41,2.85,0,0,C,0x204838);balcon(x,4.95,1.87,.43)});
   letrero('MUSEO HISTÓRICO',2.32,1.97,.47,'#3b3130',1.72,.48);break;
- case 'feria':{
-  // Retiro de los puestos detrás de los jardines de la cuadra del museo.
-  let fondo=actual.id==='9590'?17:14;
-  obj(0,-.04,-10,w+.02,.15,20,0xc5ad88);
-  pared(3.3,0x9f7152,4,-fondo-2);
-  serie(3,w,x=>{
-   let a=w/3;
-   obj(x,1.11,-fondo,a-.2,2.13,3.55,W);vidrio(x,1.58,-fondo+1.82,a-.5,1.18,7);
-   for(let s of [-1,1]){
-    obj(x+s*(a/2-.21),1.58,-fondo+1.87,.11,3.2,.11,W);
-    obj(x,3.37,-fondo+s*1.15,a,.14,2.58,R).rotation.x=s*.25
-   }
-  });
-  for(let s of [-1,1]){
-   let x=s*w*.263;
-   obj(x,.09,-5.8,w*.39,.21,9.93,0x697341);
-   for(let z of [-.91,-10.78])obj(x,.18,z,w*.4,.27,.19,L);
-   for(let j of [-1,1])obj(x+j*w*.19,.17,-5.8,.15,.23,9.89,L);
-   obj(x,1.88,-6,.28,3.47,.29,W,cone);
-   for(let j=0;j<12;j++){
-    let t=j*2.4,u=x+1.46*Math.sin(t),z=-6+1.2*Math.cos(t);
-    obj(u,3.7+Math.cos(j)*.69+.52*Math.sin(w*s),z,2.31,2.63,2.67,[0x646f38,0x465831,0x586634][j%3],ball,t);
-    obj(u,3.27+Math.cos(j*w)*.57,z+1.19,.17,.18,.15,0xe8872e,ball)
-   }
-   obj(x,.71,-1.89,.98,.85,.98,0xb46a42,cone,PI);obj(x,1.16,-1.89,1.1,.15,1.1,R,round);
-   obj(x,1.39,-1.89,1.34,.68,1.33,0x505e34,ball);
-   for(let j=0;j<12;j++)obj(x+1.24*Math.cos(j*3.99),.4,-3.25+j*.11,.64,.43,.58,j%4?0x667330:0xb24535,ball)
-  }
-  reja(0,.07,-.06,w,.51,F);serie(6,w,t=>obj(t,.37,-.07,.081,.67,.08,F));
-  let x=w*.39;
-  obj(x,2.27,-.84,.12,4.54,.12,F,round);obj(x,4.26,-.84,1.63,.09,.1,F);obj(x,.44,-.84,.29,.87,.29,F,cone);
-  for(let s of [-1,1]){obj(x+.76*s,4.63,-.84,.46,.68,.46,0xf2d19c,round);obj(x+.76*s,5,-.84,.66,.33,.68,F,cone)}
-  if(actual.id==='9591')for(let j=-1;j<=1;j++){
-   obj(j*2.2,4.4,-10,.093,8.8,.093,M,round);
-   for(let i=-1;i<=1;i++)obj(j*2.2+.92,7.96+i*.34,-10,1.82,.34,.08,i?0x7abde4:C)
-  }
-  break}
+ case 'feria':
+  // Los tres lotes comparten un paseo continuo y accesos desde Congreso.
+  break;
  case 'casa':{
   let cx=.76;
   for(let s of [-1,1]){

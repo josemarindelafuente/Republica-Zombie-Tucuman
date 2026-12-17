@@ -139,6 +139,11 @@ const audioJuego=(()=>{
   emitir('sine',2390*r,462,.119,.062,-.08,.006);
   emitir('ruido',2200,550,.22,.24,.3,.071)
  }
+ function teletransporte(){
+  emitir('ruido',330,3800,.48,.35,0,0,.08);
+  emitir('sine',160,820,.35,.23,-.2,0,.04);
+  emitir('sine',990,220,.53,.18,.2,.14,.03)
+ }
  function mejora(){
   for(const [i,f] of [392,494,587,784].entries()){
    emitir('triangle',f,f*1.015,.22,.27,0,i*.065,.01)
@@ -213,5 +218,5 @@ const audioJuego=(()=>{
    latido=.62+health*.006;for(let t of [0,.16])emitir('sine',78,43,.24,.155,0,t,.015)
   }
  }
- return {play,pausa,disparo,mejora,impacto,recarga,listo,oleada,herida,entorno,frase}
+ return {play,pausa,disparo,mejora,teletransporte,impacto,recarga,listo,oleada,herida,entorno,frase}
 })();
