@@ -293,6 +293,7 @@ for(let i=0;i<9;i++){
 // Último tramo peatonal y cruce de San Lorenzo.
 ground(78,340,14,60,.01,'#bc997b',true);
 ground(80,378,95,16,.01,'#575454');
+ground(80,415,100,60,0,'#514d49');
 for(let z=310;z<370;z+=2){
  for(const x of [74,82])b(root,x,.025,z,.58,.02,.58,0x835541).rotation.y=PI/4
 }
@@ -318,14 +319,16 @@ function frenteSur(x,z,angulo,ancho,alto,color){
 frenteSur(84.6,315,-PI/2,19.8,11,stone);
 frenteSur(84.6,332,-PI/2,14.2,8,0xe4bb8b);
 frenteSur(84.6,362.1,-PI/2,15.8,6,cream);
-frenteSur(100.6,370,PI,32,8,stone);
-frenteSur(78,392,PI,84,11,cream);
+frenteSur(100.6,370,0,32,8,stone);
+frenteSur(48.6,384,PI,24,7.6,stone);
+frenteSur(109.6,383,PI,22,12,cream);
+frenteSur(79.5,421,PI,30,8,stone);
+construirCruceSanLorenzo();
 construirFeriaSur();
 construirTribunal();
 const portonTematica=construirPlazaTematica();
 let aperturaTematica=0;
 for(const z of [314,333,353,369])lamp(82.9,z);
-for(let i=0;i<9;i++)b(root,78,.03,371+i*1.7,5,.02,.76,cream);
 const posteEsquina=group(root,80.4,0,369.6);
 b(posteEsquina,0,1.7,0,.12,3.4,.12,iron);
 block(80.4,369.6,.2,.2);
@@ -807,10 +810,13 @@ function efectos(dt){
  }
 }
 // Límites interpolados por frente. El lateral de la Catedral también delimita Congreso.
-const finCongreso=382;
+const finCongreso=398;
 function limite(calle,v,signo){
+ // Las ochavas dejan paso entre ambas veredas hasta la barricada sur.
+ if(signo>0&&v>=380.8)return Math.min(75.1,71+(v-380.8)*.87);
+ if(signo<0&&v>=381.8)return Math.max(83.8,88.2-(v-381.8)*1.04);
  if(v>=369.1&&signo>0)return 52;
- if(v>=370)return 94;
+ if(v>=370)return 97;
  if(signo>0){
   if(v>=365)return 72-(v-365)*4/3.5;
   if(v>=feriaSur.norte&&v<=feriaSur.sur)return v<feriaSur.recodo?feriaSur.fondo:feriaSur.oeste;
@@ -870,7 +876,7 @@ function free(x,z,r=.41){
 }
 function move(p,x,z){if(free(p.x+x,p.z))p.x+=x;if(free(p.x,p.z+z))p.z+=z}
 const idx=(x,z)=>Math.round(x)+99+200*(Math.round(z)+82),nav=new Int32Array(200*(finCongreso+85)),pass=nav.slice(),queue=nav.slice(),dirs=[1,-1,200,-200];
-for(let z=-80;z<=finCongreso;z++)for(let x=-80;x<=95;x++)pass[idx(x,z)]=+free(x,z,.53);
+for(let z=-80;z<=finCongreso;z++)for(let x=-80;x<=97;x++)pass[idx(x,z)]=+free(x,z,.53);
 // El recorrido se calcula desde el jugador hacia los zombis. Cada salida
 // conecta con las dos entradas que desembocan en ella, en sentido inverso.
 const entradasPorSalida=new Map();

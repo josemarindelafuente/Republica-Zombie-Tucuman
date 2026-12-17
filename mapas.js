@@ -36,6 +36,15 @@ const mapas=(()=>{
   const titulo=nombre+' · '+(direccion||'Ubicación aproximada')+' · Google Maps ↗';
   return {f,centro,dx,dz,nombre,url,titulo}
  });
+ // Las ochavas de San Lorenzo tienen sus propios enlaces de lugar.
+ for(const [nombre,id,x,z,u,v] of [
+  ['El Calafate','Bz97EiPBmnM3vUjV8',74.41,386.2,70.5,381.62],
+  ['Yuyitos pal Mate','WvvCN7BifrWqrQm58',88.63,382.44,84.41,386.48]
+ ]){
+  const w=Math.hypot(u-x,v-z);
+  locales.push({nombre,f:{w},centro:new V((x+u)/2,2.8,(z+v)/2),dx:(u-x)/w,dz:(v-z)/w,
+   url:'https://maps.app.goo.gl/'+id,titulo:nombre+' · Google Maps ↗'})
+ }
  const icono='<svg width="14" height="16" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M10 22S2 13 2 9a8 8 0 1 1 16 0c0 4-8 13-8 13Z"/><circle cx="10" cy="9" r="2.8"/></svg>';
  function enlace(l){
   let a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';

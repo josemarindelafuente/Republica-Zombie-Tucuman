@@ -1,5 +1,195 @@
 'use strict';
 
+// Esquinas sur. Huellas y retiros de los padrones PH8470 y 11356 de Catastro.
+// Las alturas en metros, los materiales y los detalles comerciales son estimados.
+function construirCruceSanLorenzo(){
+ const cal=0xf4e4c9,grafito=0x282e31,vidrio=0x364750;
+ function volumen(vertices,alto,color){
+  const planta=new T.Shape(vertices.map(([x,z])=>new T.Vector2(x,-z)));
+  const geo=new T.ExtrudeGeometry(planta,{depth:alto,bevelEnabled:false});
+  geo.rotateX(-PI/2);
+  b(root,0,0,0,1,1,1,color,geo)
+ }
+ // Recorrer las fachadas en el sentido del frente deja +Z local hacia la calle.
+ function cara(x,z,u,v){
+  const f=group(root,(x+u)/2,0,(z+v)/2,Math.atan2(z-v,u-x));
+  f.ancho=Math.hypot(u-x,v-z);
+  return f
+ }
+ function banda(f,y,h,profundidad,color){
+  b(f,0,y,profundidad/2-.02,f.ancho,h,profundidad,color)
+ }
+ function panaderia(f,n,entrada=false){
+  const nogal=0x663a27,paso=f.ancho/n;
+  banda(f,.25,.5,.17,grafito);
+  banda(f,1.86,3.18,.09,0x352523);
+  for(let i=0;i<n;i++){
+   const x=(i-(n-1)/2)*paso;
+   b(f,x,1.76,.11,paso-.13,2.99,.1,0x203236);
+   b(f,x,2.97,.18,paso-.21,.1,.07,0xffcd7d,cube,0,bright);
+   b(f,x,2.55,.19,paso,.08,.07,nogal);
+   if(entrada&&i===1){
+    b(f,x,1.35,.23,.08,2.56,.13,0xb78e60);
+    for(const lado of [-1,1])b(f,x+lado*.19,1.28,.32,.05,.71,.056,cal)
+   }else if(!entrada&&i%2===0){
+    b(f,x,.86,.21,1.49,.11,.36,0x965331);
+    b(f,x,.45,.17,.11,.81,.13,grafito);
+    for(const lado of [-1,1]){
+     b(f,x+lado*.82,.55,.19,.36,.89,.18,nogal);
+     b(f,x+lado*.37,1.03,.21,.18,.21,.18,cal,round)
+    }
+    b(f,x,1.94,.18,.052,1.22,.05,0x966543)
+   }else{
+    b(f,x,.42,.19,paso-.16,.76,.22,nogal);
+    for(const y of [.88,1.38]){
+     b(f,x,y,.25,paso-.16,.082,.42,0xbc8752);
+     for(let j=-2;j<=2;j++){
+      b(f,x+j*paso*.166,y+.14,.27,paso*.139,.2,.25,j%2?0xcc8438:0xedb065,ball)
+     }
+    }
+    b(f,x,2.49,.31,.026,.88,.026,grafito);
+    b(f,x,2.08,.31,.48,.28,.48,0xdf9d58,cone);
+    b(f,x,1.96,.31,.21,.14,.21,0xffe7af,ball,0,bright)
+   }
+   for(const lado of [-1,1])b(f,x+lado*(paso/2-.05),1.67,.2,.11,3.34,.22,grafito)
+  }
+  banda(f,3.57,.94,.39,0x442923);
+  banda(f,4.11,.15,.72,0xc18648);
+  banda(f,4.26,.2,.82,cal);
+  if(entrada){
+   sign(f,0,3.59,.4,5.64,.84,'EL CALAFATE','#40271f','#ffe2a0')
+  }else{
+   sign(f,0,3.59,.4,Math.min(8,f.ancho-.2),.79,'PANADERÍA  ·  CAFETERÍA','#40271f','#ffe2a0')
+  }
+ }
+ volumen([[60.63,381.29],[70.5,381.62],[74.41,386.2],[74.57,404.23],[60.55,404.23]],4.34,stone);
+ panaderia(cara(70.5,381.62,60.63,381.29),4);
+ panaderia(cara(74.41,386.2,70.5,381.62),3,true);
+ panaderia(cara(74.57,404.23,74.41,386.2),7);
+ // El volumen superior vuela sobre la entrada ochavada.
+ b(root,67.65,15.45,392.9,14.1,22.3,22.6,0xbf805b);
+ b(root,62.66,27.86,387.59,4.03,2.55,12.48,stone);
+ b(root,72.1,27.65,390.31,4.08,2.1,6.94,cal);
+ function balcones(f,modulos){
+  const ancho=f.ancho/modulos;
+  for(let nivel=0;nivel<7;nivel++){
+   const piso=4.33+nivel*3.16;
+   banda(f,piso,.22,1.18,cal);
+   banda(f,piso+.26,.32,1.13,0xb8a087);
+   for(const h of [.55,1.11])b(f,0,piso+h,1.06,f.ancho,.065,.07,grafito);
+   for(let j=0;j<modulos;j++){
+    const x=(j-(modulos-1)/2)*ancho;
+    b(f,x,piso+1.41,.04,ancho-.76,2.56,.14,cal);
+    b(f,x,piso+1.4,.14,ancho-.98,2.38,.12,(j+nivel)%5===0?0x887562:vidrio);
+    b(f,x,piso+1.4,.24,.081,2.45,.075,cal);
+    const persiana=.21+((j*9+nivel*5)%7)*.19;
+    b(f,x,piso+2.62-persiana/2,.25,ancho-.94,persiana,.1,0xbdafa1);
+    for(let i=-4;i<=4;i++)b(f,x+i*ancho/9,piso+.8,1.06,.036,.65,.045,grafito);
+    if((j+2*nivel)%4===0){
+     b(f,x-.52,piso+.58,.79,1,.4,.35,red);
+     b(f,x-.52,piso+.86,.79,1.15,.51,.48,0x4a6534,ball)
+    }
+   }
+  }
+  for(let i=0;i<=modulos;i++)b(f,i*ancho-f.ancho/2,15.4,.52,.21,22.2,1.08,stone);
+  banda(f,26.62,.39,1.33,cal)
+ }
+ balcones(cara(74.7,381.6,60.6,381.6),4);
+ balcones(cara(74.7,404.2,74.7,381.6),6);
+ b(root,75.17,15.45,381.13,1.13,22.33,1.13,cal);
+
+ // Casa de la esquina sureste, con zócalo de piedra, postigos y rejería.
+ const salvia=0x375948,ocre=0xd4a26a;
+ volumen([[84.41,386.48],[88.63,382.44],[98.61,382.94],[98.36,400.97],[84.48,401]],5.37,ocre);
+ b(root,95.4,6.77,387.55,6.15,3.1,8.86,0xdeb885);
+ function casa(f,n,entrada=false){
+  const paso=f.ancho/n;
+  banda(f,.35,.7,.18,0x8d715c);
+  for(const y of [3.99,4.29,5.14,5.41])banda(f,y,.14,y===5.41?.42:.25,cal);
+  for(let i=0;i<=n;i++){
+   const x=paso*i-f.ancho/2;
+   b(f,x,2.19,.13,.35,4.14,.31,cal);
+   for(const y of [.45,3.67,3.9])b(f,x,y,.2,.51,.19,.39,stone)
+  }
+  for(let i=0;i<n;i++){
+   const x=(i-(n-1)/2)*paso;
+   const vano=entrada?2.47:1.48;
+   b(f,x,2.33,.12,vano+.38,2.81,.19,cal);
+   b(f,x,2.27,.23,vano,2.63,.09,0x182b2a);
+   b(f,x,3.75,.25,vano+.6,.17,.42,cream);
+   b(f,x,4.7,.11,.66,.66,.13,cal,cube,PI/4);
+   b(f,x,4.7,.22,.4,.4,.11,red,cube,PI/4);
+   if(entrada){
+    for(const s of [-1,1]){
+     b(f,x+s*.62,1.53,.3,1.2,3.06,.15,salvia);
+     b(f,x+s*.62,1.87,.39,.98,1.8,.06,vidrio);
+     b(f,x+s*.12,1.26,.46,.058,.49,.06,0xf3cf79);
+     b(f,x+s*2.03,.43,.46,.8,.87,.8,red,cone,PI);
+     for(let j=-2;j<=2;j++)b(f,x+s*2.03+j*.12,1.18,.46,.28,1.16,.35,j%2?0x547339:0x738349,ball,-j*.23)
+    }
+   }else{
+    b(f,x,.89,.33,2.02,.15,.52,cal);
+    for(const s of [-1,1]){
+     b(f,x+s*.91,2.24,.31,.35,2.55,.14,salvia);
+     for(let j=0;j<10;j++)b(f,x+s*.91,1.13+j*.24,.4,.34,.04,.068,0x223d32)
+    }
+    for(let j=-3;j<=3;j++)b(f,x+j*.19,2.22,.47,.038,2.56,.051,iron);
+    for(const y of [1.3,2.72,3.26])b(f,x,y,.47,1.5,.062,.055,iron)
+   }
+  }
+  if(entrada){
+   sign(f,0,4.63,.34,5.38,.87,'YUYITOS PAL MATE','#214733','#ffe1ac');
+   b(f,0,3.78,.73,5.71,.11,1.64,salvia).rotation.x=.22;
+   b(f,0,3.5,1.51,5.71,.24,.085,salvia)
+  }
+ }
+ casa(cara(98.61,382.94,88.63,382.44),3);
+ casa(cara(88.63,382.44,84.41,386.48),1,true);
+ casa(cara(84.41,386.48,84.48,401),4);
+ for(const x of [93.85,96.8]){
+  b(root,x,6.82,383.08,1.89,2.3,.19,cal);
+  b(root,x,6.8,382.95,1.57,2.11,.13,salvia)
+ }
+ construirCierresSur()
+}
+
+function construirCierresSur(){
+ ground(61.2,380,21.6,3.4,.033,'#a18d77',true);
+ ground(93.8,380.82,16.8,3.8,.033,'#a18d77',true);
+ for(const x of [75,84.2])ground(x,395,3.2,23,.036,'#ad9880',true);
+ for(const lado of [-1,1]){
+  const ochava=group(root,79.5+lado*6.3,.039,383.5,lado*PI/4);
+  b(ochava,0,0,0,6.9,.009,2.81,0xb39a80);
+  for(let j=-4;j<=4;j++)b(ochava,j*.74,.007,0,.017,.004,2.79,0x826b5b)
+ }
+ for(let i=0;i<8;i++)b(root,79.4,.049,370.8+i*1.51,4.8,.014,.63,cream);
+ for(let i=0;i<6;i++)b(root,76.9+i*1.08,.051,387,.52,.02,3.2,cream);
+ for(const x of [73.4,85.5])for(let i=0;i<4;i++){
+  const u=x+(x<79?-1:1)*i*.89,z=383-i*.85;
+  b(root,u,.39,z,.19,.78,.19,iron,round);
+  b(root,u,.65,z,.2,.13,.2,0xf2b440,round);
+  block(u,z,.22,.22)
+ }
+ // El cruce queda libre. Los tres cierres están en los límites de circulación.
+ function cierre(x,z,angulo,largo){
+  const valla=group(root,x,0,z,angulo);
+  const piezas=Math.ceil(largo/2.6),ancho=largo/piezas;
+  for(let i=0;i<piezas;i++){
+   const u=(i+.5)*ancho-largo/2;
+   b(valla,u,.27,0,ancho-.04,.54,1.17,0x706966);
+   b(valla,u,.94,0,ancho-.06,.94,.66,0x45413b);
+   for(const s of [-1,1])b(valla,u+s*ancho*.24,.94,0,.44,.98,.69,0xe5a636,cube,-.48);
+   b(valla,u,2.04,0,.12,1.38,.12,iron);
+   b(valla,u,2.78,0,.26,.28,.26,0xff5828,round,0,bright)
+  }
+  for(const y of [1.65,2.48])b(valla,0,y,0,largo,.12,.15,iron);
+  sign(valla,0,2.09,.13,4.42,.79,'CALLE CERRADA','#942417')
+ }
+ cierre(51.15,375.9,PI/2,15.1);
+ cierre(97.85,376.42,-PI/2,13.24);
+ cierre(79.53,398.86,PI,10.2)
+}
+
 // Plazoleta de Artesanos, OSM 109353552. Recodo adaptado al catastro
 // y a la medianera sur del museo. Distribución interior interpretativa.
 const feriaSur={fondo:4,oeste:34,frente:71.25,norte:307.8,recodo:325.3,sur:348.3,eje:331.75};
