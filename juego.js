@@ -741,6 +741,8 @@ flash.material=flash.material.clone();
 
 
 let mode='start',yaw=0,pitch=0,keys={},health,energy,wave,kills,delay,cd,reload,hit,ouch,firing=false,clock=0,step=0;
+const duracionSalto=.68,alturaSalto=1.15;
+let saltoRestante=0;
 // Trazo breve del pulso y partículas de contacto reutilizables.
 const haloTex=texture(128,128,c=>{
  const g=c.createRadialGradient(64,64,0,64,64,64);
@@ -1093,6 +1095,7 @@ function primeraOleada(p,comunes,tipo){
  }
 }
 function start(){
+ saltoRestante=0;step=0;
  portalDeLlegada=null;
  avisoPortal.textContent='';
  ajustarPorton(0);actualizarPasoTematica();
@@ -1121,6 +1124,11 @@ onmousemove=e=>{if(mode=='run'){yaw-=e.movementX*.0021;pitch=T.MathUtils.clamp(p
 onkeydown=e=>{
  keys[e.code]=true;
  if(mode!=='run')return;
+ if(e.code==='Space'){
+  e.preventDefault();
+  if(!e.repeat&&saltoRestante===0)saltoRestante=duracionSalto;
+  return
+ }
  const tecla=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
  if(tecla){
   const arma=armas[Number(tecla[1])-1];
@@ -1261,13 +1269,16 @@ function update(dt){
  let p=cam.position,dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0),speed=(keys.ShiftLeft||keys.ShiftRight?9:5.4)*dt/Math.max(1,Math.hypot(dx,dz));
  const px=p.x,pz=p.z;
  move(p,(Math.cos(yaw)*dx+Math.sin(yaw)*dz)*speed,(Math.cos(yaw)*dz-Math.sin(yaw)*dx)*speed);
- audioJuego.entorno(dt,Math.hypot(px-p.x,pz-p.z));
+ audioJuego.entorno(dt,saltoRestante>0?0:Math.hypot(px-p.x,pz-p.z));
  tiempoPortal.value=clock;
  actualizarPortales(p,dx,dz);
  actualizarPorton(p,dt);
  actualizarEncerrados(p,dt);
  actualizarMilanesas(p,dt);
- if(dx||dz)step+=speed*2;p.y=1.77+.036*Math.sin(step);
+ if(saltoRestante===0&&(dx||dz))step+=speed*2;
+ saltoRestante=Math.max(0,saltoRestante-dt);
+ const faseSalto=saltoRestante/duracionSalto;
+ p.y=1.77+.036*Math.sin(step)+4*alturaSalto*faseSalto*(1-faseSalto);
  cam.rotation.set(pitch,yaw,0,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){energy=armaActual.carga;audioJuego.listo()}}
  if(firing&&cd<=0&&!reload)shoot();

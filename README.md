@@ -32,6 +32,7 @@ Buscá los tres sánguches de milanesa que aparecen en distintos puntos de la pl
 | Mirar y apuntar | Mouse |
 | Disparar el pulso de energía | Clic izquierdo |
 | Correr | Mayús (Shift) |
+| Saltar | Barra espaciadora |
 | Recargar energía | R |
 | Pausar y liberar el cursor | Esc |
 | Silenciar o reactivar el audio | M |
