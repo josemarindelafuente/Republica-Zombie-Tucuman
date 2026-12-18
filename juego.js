@@ -591,9 +591,10 @@ for(let i=0;i<verticesBonete.count;i++){
  verticesBonete.setX(i,verticesBonete.getX(i)-.29*(verticesBonete.getY(i)+.5))
 }
 bonetePayaso.computeVertexNormals();
-function vestirPayaso(body,head,limbs,azul){
- const tela=azul?0x1554dd:0xb92429,oscuro=azul?0x0d1a53:0x67191e;
- const ribete=azul?0x81c6ff:0xc89754,franja=azul?0x3582ff:0xd2443d;
+const payasoNegro={...payasoAzul,velocidad:1.95};
+function vestirPayaso(body,head,limbs,azul,negro){
+ const tela=negro?0x121119:azul?0x1554dd:0xb92429,oscuro=negro?0x24212b:azul?0x0d1a53:0x67191e;
+ const ribete=negro?0x837986:azul?0x81c6ff:0xc89754,franja=negro?0x433746:azul?0x3582ff:0xd2443d;
  const blanco=azul?0xc3d3e2:0xd7cfc0;
  const bonete=group(head,0,.29,-.02);
  part(bonete,0,.33,0,.39,.66,.40,tela,bonetePayaso);
@@ -614,7 +615,14 @@ function vestirPayaso(body,head,limbs,azul){
   part(pierna,0,-.36,.141,.029,.639,.021,franja,cube,-.09);
   part(pierna,0,-.785,.113,.291,.193,.49,oscuro,ball)
  }
- if(!azul)return;
+ if(negro){
+  for(const lado of [-1,1]){
+   const punta=part(head,lado*.19,.45,-.05,.21,.52,.22,0x17131b,bonetePayaso,-lado*.63);
+   part(punta,0,.5,0,.28,.13,.29,0xa39aa0,ball);
+   part(head,lado*.14,.012,.206,.028,.14,.028,0x28171f,cube,lado*.28)
+  }
+ }
+ if(!azul&&!negro)return;
  // Maquillaje de arlequín, sonrisa curva y gorguera plisada.
  part(bonete,-.113,.66,0,.12,.13,.12,blanco,ball);
  for(const lado of [-1,1]){
@@ -632,29 +640,29 @@ function vestirPayaso(body,head,limbs,azul){
  }
 }
 function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
- const azul=tipo===payasoAzul,esPayaso=azul||tipo===zombiePayaso;
+ const negro=tipo===payasoNegro,azul=tipo===payasoAzul,esPayaso=negro||azul||tipo===zombiePayaso;
  const p=group(scene,x,0,z),body=group(p,0,.86,0),head=group(body,0,.88,.12),limbs=[];
- const skin=azul?0xc3d3e2:esPayaso?0xd7cfc0:0x888a70;
- const shirt=azul?0x1545c3:esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4];
- const pantalon=azul?0x112d81:esPayaso?0x861b24:0x292833;
+ const skin=negro?0xd6ccbf:azul?0xc3d3e2:esPayaso?0xd7cfc0:0x888a70;
+ const shirt=negro?0x17151b:azul?0x1545c3:esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4];
+ const pantalon=negro?0x25212a:azul?0x112d81:esPayaso?0x861b24:0x292833;
  part(body,0,.37,0,.59,.76,.36,shirt,cube,.07);part(body,.09,.5,.186,.19,.38,.02,0x511e17,cube,-.34);
  for(let j=0;j<5;j++)part(body,-.22+j*.112,.04,.022,.108,.12+rand()*.17,.34,shirt,cube,rand()*.28);
  part(body,-.125,.49,.185,.123,.12,.02,0x35282a,cube,.32);
  part(body,0,.76,0,.22,.27,.24,skin);
  part(head,0,.13,0,.39,.48,.42,skin,ball);part(head,0,.06,.04,.304,.32,.29,skin);
- if(!azul)for(let j=0;j<4;j++)part(head,-.073+j*.042,-.041,.223,.031,.038,.012,0xc6b892);
+ if(!azul&&!negro)for(let j=0;j<4;j++)part(head,-.073+j*.042,-.041,.223,.031,.038,.012,0xc6b892);
  part(head,0,.049,.202,.052,.094,.065,skin,ball);
  part(head,0,-.063,.2,.21,.11,.035,0x300e0c,cube,-.12);
  part(head,0,.28,-.03,.4,.16,.36,0x342927,ball);
  for(let s of [-1,1]){
  part(head,.087*s,.126,.173,.132,.104,.06,azul?0x080b19:0x342523,cube,s*.17);
- part(head,.084*s,.12,.21,.067,.043,.016,azul?0x60faff:0xff7228,cube,azul?s*.26:0,true);
+ part(head,.084*s,.12,.21,.067,.043,.016,negro?0xff183c:azul?0x60faff:0xff7228,cube,azul?s*.26:0,true);
  let arm=group(body,.35*s,.62,0),leg=group(p,s*.154,.89,0);limbs.push([arm,leg,s]);arm.rotation.z=s*.16;
  part(arm,0,-.19,0,.192,.42,.235,shirt);part(arm,0,-.535,.05,.145,.41,.16,skin,cube,.08*s);for(let j=0;j<4;j++)part(arm,-.065+j*.042,-.92,.08,.032,.14+rand()*.045,.049,skin,cube,j*.09-.16);
  part(arm,0,-.78,.057,.18,.21,.175,0x65342a);
  part(leg,0,-.42,0,.25,.86,.27,pantalon);part(leg,0,-.79,.06,.27,.2,.42,0x231e1d)
  }
- if(esPayaso)vestirPayaso(body,head,limbs,azul);
+ if(esPayaso)vestirPayaso(body,head,limbs,azul,negro);
  part(p,0,.067,0,1,.016,.72,0x38312c,round);
  const barras=esPayaso?barrasPayaso:barrasZombie;
  const barra=new T.Sprite(barras[tipo.energia-1]);
@@ -1034,7 +1042,7 @@ function ubicarPayaso(origen){
  }
  return disponibles[Math.floor(Math.random()*disponibles.length)]
 }
-function segundaOleada(p){
+function oleadaEnPlaza(p,comunes,payasos,tipo){
  // Usar el recorrido desde el inicio de la plaza incluso si el jugador está lejos.
  flow({x:-16,z:-44});
  const lugares=[];
@@ -1050,26 +1058,38 @@ function segundaOleada(p){
  }
  lugares.sort((a,b)=>a.orden-b.orden);
  // Los siete ritmos de marcha originales se repiten al ampliar la oleada.
- for(let i=0;i<30;i++){
+ for(let i=0;i<comunes+payasos;i++){
   const {x,z}=lugares[i];
-  const azul=i>=28;
-  zombie(x,z,azul?5+i%2:i%7,azul?payasoAzul:zombieComun)
+  const especial=i>=comunes;
+  zombie(x,z,especial?5+i%2:i%7,especial?tipo:zombieComun)
  }
 }
+const oleadas=[
+ {comunes:10,payasos:1,tipo:zombiePayaso,color:'rojo'},
+ {comunes:20,payasos:2,tipo:payasoAzul,color:'azules'},
+ {comunes:30,payasos:3,tipo:payasoNegro,color:'negros'}
+];
+let tiempoCartelOleada=0;
 function spawn(){
  wave++;
- if(wave===2)segundaOleada(cam.position);
- else oleadaNormal(cam.position);
- audioJuego.oleada()
+ const {comunes,payasos,tipo,color}=oleadas[wave-1];
+ if(wave===1)primeraOleada(cam.position,comunes,tipo);
+ else oleadaEnPlaza(cam.position,comunes,payasos,tipo);
+ $('numeroOleada').textContent='Oleada '+wave;
+ $('cantidadComunes').textContent=comunes;
+ $('cantidadPayasos').textContent=payasos;
+ $('tipoPayasos').textContent=(payasos===1?'payaso':'payasos')+' '+color;
+ $('cartelOleada').dataset.oleada=wave;
+ $('cartelOleada').hidden=false;
+ tiempoCartelOleada=4;
+ audioJuego.oleada(wave)
 }
-function oleadaNormal(p){
- for(let i=0;i<3+wave*2;i++){
- if(wave===1&&i===4){
-  const punto=ubicarPayaso(p);
-  if(punto){zombie(...punto,0,zombiePayaso);continue}
- }
+function primeraOleada(p,comunes,tipo){
+ const punto=ubicarPayaso(p);
+ zombie(...punto,0,tipo);
+ for(let i=0;i<comunes;i++){
  let x,z;for(let k=0;k<500;k++){let a=rand()*6.28,r=14+rand()*16;x=p.x+Math.sin(a)*r;z=p.z+Math.cos(a)*r;if(free(x,z,1))break;if(k==499){x=76;z=p.z-15}}
- if(i===0&&wave===1){x=-18.3;z=-61}zombie(x,z,i)
+ if(i===0){x=-18.3;z=-61}zombie(x,z,i%4)
  }
 }
 function start(){
@@ -1233,6 +1253,10 @@ function perseguir(m,p,distancia,dt){
  }
 }
 function update(dt){
+ if(tiempoCartelOleada>0){
+  tiempoCartelOleada-=dt;
+  if(tiempoCartelOleada<=0)$('cartelOleada').hidden=true
+ }
  actualizarMuertes(dt);
  let p=cam.position,dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0),speed=(keys.ShiftLeft||keys.ShiftRight?9:5.4)*dt/Math.max(1,Math.hypot(dx,dz));
  const px=p.x,pz=p.z;

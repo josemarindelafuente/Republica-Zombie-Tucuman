@@ -79,6 +79,26 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 #hud{--lado-mapa:clamp(96px,min(14vw,24vh),154px)}
 #avisoPortal{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:max-content;max-width:58vw;padding:7px 13px;border:1px solid #65ffffa6;border-radius:5px;background:#091b29ed;color:#94ffff;font:700 clamp(12px,1.2vw,16px)/1.3 "Segoe UI",sans-serif;text-align:center}
 #avisoPortal:empty{display:none}
+#cartelOleada{
+ position:absolute;bottom:56%;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;
+ padding:clamp(8px,1.6vh,15px) clamp(14px,2.4vw,26px);pointer-events:none;text-shadow:none;color:#f2ead7;
+ background:repeating-linear-gradient(173deg,transparent 0 9px,#d2bcab08 10px,transparent 11px 23px),linear-gradient(110deg,#37191a,#171516 42%,#201b1a);
+ border-left:4px solid #dc513b;border-bottom:1px solid #796056;
+ clip-path:polygon(0 5px,68% 0,69% 2px,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)
+}
+.cabeceraOleada{display:flex;align-items:center;gap:12px}
+.cabeceraOleada::before{content:"";width:24px;height:clamp(22px,3.6vh,34px);transform:skew(-15deg) rotate(7deg);background:repeating-linear-gradient(90deg,#e4543d 0 4px,transparent 4px 8px);clip-path:polygon(0 25%,100% 0,87% 72%,0 100%)}
+.cabeceraOleada::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#966055,transparent)}
+#numeroOleada{font:clamp(26px,5.4vh,48px)/1 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.025em;text-transform:uppercase;transform:skew(-5deg);color:#f1e6cd;
+ background:repeating-linear-gradient(174deg,#f1e6cd 0 9px,#95867a 9.5px,#eee2cc 10.5px 18px);background-clip:text;-webkit-text-fill-color:transparent}
+#grupoOleada{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:6px;font:700 clamp(11px,1.65vh,14px)/1.35 Consolas,"Courier New",monospace}
+#grupoOleada b{font-size:1.25em}
+#grupoOleada .payasosOleada{padding-left:12px;border-left:1px solid #796056;color:var(--tinta-payaso,#ff9a88)}
+#cartelOleada[data-oleada="2"]{--tinta-payaso:#a5d9ff}
+#cartelOleada[data-oleada="3"]{--tinta-payaso:#d2c6df}
+@media(prefers-reduced-motion:no-preference){#cartelOleada{animation:entradaOleada .22s ease-out both}}
+@keyframes entradaOleada{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(forced-colors:active){#numeroOleada{-webkit-text-fill-color:CanvasText}}
 #destelloPortal{position:absolute;inset:0;opacity:0;text-align:center;padding-top:27vh;font-size:16px;color:#edffff;text-shadow:0 1px 5px #00232e,0 0 14px #00496d;background:radial-gradient(ellipse,transparent 28%,#0089c63b 60%,#78ffffb0 95%)}
 #minimapa{position:absolute;right:4%;top:4%;width:var(--lado-mapa);aspect-ratio:1;background:#22282b;border:1px solid #b5b4a4;border-radius:4px;box-shadow:0 2px 8px #0009;overflow:hidden}
 #minimapa svg{display:block;width:100%;height:100%}
@@ -94,6 +114,10 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 <div id="hud" hidden><div id="sinAudio" class="mono" hidden>Sin audio · M</div><div id="mapaCerca" hidden></div><div id="blood"></div>
 <div id="destelloPortal" class="mono" role="status"></div>
 <div id="avisoPortal" role="status"></div>
+<div id="cartelOleada" role="status" aria-atomic="true" hidden>
+ <div class="cabeceraOleada"><strong id="numeroOleada"></strong></div>
+ <div id="grupoOleada"><span><b id="cantidadComunes"></b> zombies comunes</span> <span class="payasosOleada"><b id="cantidadPayasos"></b> <span id="tipoPayasos"></span></span></div>
+</div>
 <div id="top" class="mono"></div><div id="minimapa" role="img" aria-label="Mapa de calles con tu posición, dirección de mirada y portales celestes">
 <svg id="planoHud" viewBox="-95 -95 190 190" aria-hidden="true">
  <path d="M29 348.4H71.5V365L67.5 368.5H29Z" fill="#455d50" stroke="#c9af7e" stroke-width="1.3"/>
