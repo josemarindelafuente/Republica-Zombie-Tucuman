@@ -512,6 +512,7 @@ function part(p,x,y,z,w,h,d,c,g=cube,a=0,lit=false){
 }
 let mobs=[];
 const encerrados=[];
+const habitantesCasa=[];
 const zombieComun={energia:3,escala:1.12,velocidad:1,hablaAlMorir:true};
 const zombiePayaso={energia:7,escala:1.27,velocidad:.72,hablaAlMorir:false};
 const payasoAzul={...zombiePayaso,velocidad:1.6};
@@ -658,11 +659,57 @@ function vestirPayaso(body,head,limbs,azul,negro){
   part(body,.244*Math.cos(a),.731,.118+.207*Math.sin(a),.163,.113,.166,i%2?ribete:blanco,ball)
  }
 }
+const dama1810={...zombieComun,vestido:true,colores:[0x8c334d,0x2b7276,0x684584]};
+const caballero1810={...zombieComun,vestido:false,colores:[0x182943,0x43332c,0x243c35]};
+function vestirEpoca(body,head,limbs,tipo,n,color){
+ const encaje=0xffedcd,oro=0xd9a64c,pelo=0x302222;
+ const acento=[0xba763a,0x92373b,0x927744][n];
+ if(tipo.vestido){
+  // La falda nace bajo el busto y se ensancha hasta los tobillos.
+  part(body,0,-.17,0,1.21,1.24,1.07,color,cone);
+  part(body,0,.43,0,.69,.105,.54,oro,round);
+  part(body,0,.64,.16,.49,.19,.19,encaje,ball);
+  part(body,0,.61,.263,.09,.12,.04,oro,ball);
+  for(let i=0;i<18;i++){
+   const a=i*PI/9;
+   const pliegue=group(body,0,0,0,a);
+   part(pliegue,0,-.19,.417,.09,1.13,.09,color,round).rotation.x=-.22;
+   part(pliegue,0,-.73,.53,.23,.13,.13,encaje,ball);
+   part(pliegue,0,-.59,.5,.21,.035,.09,oro)
+  }
+  part(head,0,.28,-.21,.43,.43,.38,pelo,ball);
+  for(let i=-3;i<=3;i++){
+   part(head,i*.046,.423,-.113,.033,.24-.012*i*i,.045,oro,cube,-i*.11);
+   part(head,i*.056,.53-.006*i*i,-.113,.05,.05,.05,encaje,ball)
+  }
+  for(const [brazo,,s] of limbs){
+   part(brazo,0,-.087,0,.39,.41,.39,color,ball);
+   part(brazo,0,-.26,0,.29,.09,.31,encaje,round);
+   part(head,s*.18,.19,.025,.113,.29,.18,pelo,ball);
+   part(head,s*.19,.024,.071,.055,.105,.054,oro,ball)
+  }
+ }else{
+  part(head,0,.354,0,.71,.06,.64,0x201d21,round);
+  part(head,0,.53,0,.486,.36,.47,0x252329,round);
+  part(head,0,.411,0,.5,.076,.485,acento,round);
+  part(body,0,.36,.212,.34,.63,.064,acento);
+  part(body,0,.683,.223,.33,.17,.105,encaje);
+  for(const [brazo,,s] of limbs){
+   part(body,s*.225,.399,.242,.14,.68,.078,color,cube,-s*.18);
+   part(body,s*.17,.56,.29,.096,.31,.046,color,cube,-s*.47);
+   part(body,s*.135,-.182,-.19,.26,.68,.092,color,cube,s*.12);
+   part(body,s*.084,.682,.306,.175,.126,.083,0x301e24,ball);
+   part(brazo,0,-.53,.04,.187,.34,.217,color);
+   part(brazo,0,-.707,.047,.197,.082,.226,encaje);
+   for(let j=0;j<3;j++)part(body,s*.059,.17+j*.127,.255,.047,.047,.035,oro,ball)
+  }
+ }
+}
 function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
  const negro=tipo===payasoNegro,azul=tipo===payasoAzul,esPayaso=negro||azul||tipo===zombiePayaso;
  const p=group(scene,x,0,z),body=group(p,0,.86,0),head=group(body,0,.88,.12),limbs=[];
  const skin=negro?0xd6ccbf:azul?0xc3d3e2:esPayaso?0xd7cfc0:0x888a70;
- const shirt=negro?0x17151b:azul?0x1545c3:esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4];
+ const shirt=tipo.colores?.[n]??(negro?0x17151b:azul?0x1545c3:esPayaso?0x991e28:[0x4d564e,0x633b31,0x49404a,0x6a5943][n%4]);
  const pantalon=negro?0x25212a:azul?0x112d81:esPayaso?0x861b24:0x292833;
  part(body,0,.37,0,.59,.76,.36,shirt,cube,.07);part(body,.09,.5,.186,.19,.38,.02,0x511e17,cube,-.34);
  for(let j=0;j<5;j++)part(body,-.22+j*.112,.04,.022,.108,.12+rand()*.17,.34,shirt,cube,rand()*.28);
@@ -682,10 +729,11 @@ function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
  part(leg,0,-.42,0,.25,.86,.27,pantalon);part(leg,0,-.79,.06,.27,.2,.42,0x231e1d)
  }
  if(esPayaso)vestirPayaso(body,head,limbs,azul,negro);
+ if(tipo.colores)vestirEpoca(body,head,limbs,tipo,n,shirt);
  part(p,0,.067,0,1,.016,.72,0x38312c,round);
  const barras=esPayaso?barrasPayaso:barrasZombie;
  const barra=new T.Sprite(barras[tipo.energia-1]);
- barra.position.set(0,esPayaso?1.22:.64,0);barra.scale.set(.88,.24,1);
+ barra.position.set(0,esPayaso?1.22:tipo.colores?.98:.64,0);barra.scale.set(.88,.24,1);
  barra.raycast=()=>{};barra.visible=false;head.add(barra);
  p.scale.setScalar(tipo.escala);
  const flanco=(n%2===0?1:-1)*(.26+Math.random()*.46);
@@ -693,6 +741,14 @@ function zombie(x,z,n,tipo=zombieComun,grupo=mobs){
   flanco,desvio:flanco,rumbo:flanco,proximoGiro:clock+Math.random()*1.5};
  grupo.push(personaje);
  return personaje
+}
+function poblarCasa(){
+ const patios=[[56,288,53,296],[29,296,24,288],[2,287,-3,295]];
+ for(const [n,[x,z,u,v]] of patios.entries()){
+  zombie(x,z,n,dama1810,habitantesCasa);
+  zombie(u,v,n,caballero1810,habitantesCasa)
+ }
+ for(const m of habitantesCasa)m.p.rotation.y=PI/2
 }
 function poblarTematica(){
  for(let n=0;n<20;n++){
@@ -1044,6 +1100,8 @@ function actualizarMilanesas(posicion,dt){
  $('milanesas').textContent='MILANESAS '+(3-milanesas.length)+' / 3'
 }
 function clear(){
+ for(const m of habitantesCasa)scene.remove(m.p);
+ habitantesCasa.length=0;
  for(const m of mobs)scene.remove(m.p);
  for(const m of encerrados)scene.remove(m.p);
  encerrados.length=0;
@@ -1124,7 +1182,7 @@ function start(){
  clear();cam.position.set(-16,1.77,-44);yaw=.125;pitch=0;wave=kills=cd=reload=hit=ouch=delay=0;
  inventario.clear();equipar(armas[0]);health=100;
  premiosMilanesa.clear();milanesas.length=0;tiempoMejora=0;cartelMejora.hidden=true;
- distribuirMilanesas(cam.position);spawn();poblarTematica()
+ distribuirMilanesas(cam.position);spawn();poblarTematica();poblarCasa()
 }
 function menu(state){
  portales.visible=false;
@@ -1187,10 +1245,12 @@ function daniarZombie(zombi,danio,critico){
  zombi.barra.removeFromParent();
  animarMuerte(zombi,ray.ray.direction);
  kills++;
- const indice=encerrados.indexOf(zombi);
- if(indice>=0){
-  encerrados.splice(indice,1);
-  return
+ for(const grupo of [encerrados,habitantesCasa]){
+  const indice=grupo.indexOf(zombi);
+  if(indice>=0){
+   grupo.splice(indice,1);
+   return
+  }
  }
  mobs.splice(mobs.indexOf(zombi),1);
  if(!zombi.deTematica&&wave<3&&!mobs.some(m=>!m.deTematica)){
@@ -1201,7 +1261,8 @@ function shoot(){
  cd=armaActual.intervalo;energy--;audioJuego.disparo(armaActual.id);if(!energy)charge();
  cam.updateMatrixWorld();ray.setFromCamera({x:0,y:0},cam);
  let nearest=Infinity,target=null,critical=false;
- for(const grupo of [mobs,encerrados]){
+ for(const grupo of [mobs,encerrados,habitantesCasa]){
+  if(grupo===habitantesCasa&&cam.position.x>casaHistorica.frente+alcanceDisparo)continue;
   if(grupo===encerrados&&cam.position.z<348.4)continue;
   for(const m of grupo){
    m.p.updateMatrixWorld();
@@ -1230,7 +1291,7 @@ function caminoDespejado(u,dx,dz,distancia,k){
  }
  return true
 }
-function perseguir(m,p,distancia,dt){
+function perseguir(m,p,distancia,dt,grupo=mobs){
  const u=m.p.position,k=idx(u.x,u.z);
  const enlace=portalPorEntrada.get(k);
  const usarPortal=enlace&&nav[enlace.salida]>=0&&nav[k]===nav[enlace.salida]+1;
@@ -1246,7 +1307,7 @@ function perseguir(m,p,distancia,dt){
   // Abrirse hacia el flanco libre y cerrar la distancia al entrar en ataque.
   const lateralX=-z/distancia,lateralZ=x/distancia;
   let desvio=m.desvio;
-  for(const otro of mobs){
+  for(const otro of grupo){
    if(otro===m)continue;
    const a=u.x-otro.p.position.x,b=u.z-otro.p.position.z;
    const separacion=Math.hypot(a,b);
@@ -1276,7 +1337,7 @@ function perseguir(m,p,distancia,dt){
   const a=u.x-origen.x,b=u.z-origen.z;
   if(enUmbral(a*origen.nx+b*origen.nz,a*origen.nz-b*origen.nx))salirZombi(m,destino)
  }
- for(const otro of mobs){
+ for(const otro of grupo){
   if(m===otro)continue;
   const a=u.x-otro.p.position.x,b=u.z-otro.p.position.z;
   if(a*a+b*b<.77)move(u,a*dt*4,b*dt*4)
@@ -1313,11 +1374,21 @@ function update(dt){
  tool.rotation.x=retroceso-.75*Math.sin(reload*2.73);efectos(dt);
  if(delay>0){delay-=dt;if(delay<=0)spawn()}
  flow(p);let near=Infinity,goal;
- for(let m of mobs){
+ const casa=casaHistorica;
+ const enCasa=p.x<casa.frente&&p.z>casa.norte&&p.z<casa.sur;
+ for(const grupo of [mobs,habitantesCasa])for(const m of grupo){
  const u=m.p.position;
  let d=Math.hypot(p.x-u.x,p.z-u.z);
+ if(grupo===habitantesCasa){
+  m.p.visible=p.z>249&&p.z<335;
+  if(!enCasa||(!m.alerta&&d>16)){
+   if(m.p.visible)animateMob(m,clock*1.55+m.n,0);
+   continue
+  }
+  m.alerta=true
+ }
  if(d>1.45){
-  perseguir(m,p,d,dt);
+  perseguir(m,p,d,dt,grupo);
   d=Math.hypot(p.x-u.x,p.z-u.z)
  }else if(m.cd<=0){health-=10;ouch=.5;m.cd=1;audioJuego.herida()}
  if(d<near){near=d;goal=u}
@@ -1325,8 +1396,6 @@ function update(dt){
  }
  if(health<=0)return menu('lost');
  let done=wave===3&&!mobs.some(m=>!m.deTematica);
- const casa=casaHistorica;
- const enCasa=p.x<casa.frente&&p.z>casa.norte&&p.z<casa.sur;
  if(done){
   goal=new V(76,0,casa.eje);
   if(p.z<78&&(p.z<70||p.x<72))goal.z=75;
@@ -1341,7 +1410,7 @@ function update(dt){
   zona='CASA HISTÓRICA';
   if(p.x>66)zona+=' · ACCESO';
   else if(p.x>45)zona+=' · PRIMER PATIO';
-  else if(p.x>38&&p.z>289.25)zona+=' · SALÓN DE LA JURA';
+  else if(p.x>38&&p.z<casa.limiteJura)zona+=' · SALÓN DE LA JURA';
   else if(p.x<=38&&p.x>15)zona+=' · PATIO DEL ALJIBE';
   else if(p.x<10)zona+=' · PATIO DE HOMENAJES'
  }

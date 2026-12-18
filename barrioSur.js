@@ -524,7 +524,7 @@ function construirPlazaTematica(){
 
 // Casa Histórica. Planta interpretativa según el esquema de AyC 367, pág. 34.
 // El eje del zaguán atraviesa los tres patios hasta el mástil.
-const casaHistorica={norte:277.65,sur:307.35,frente:73.5,fondo:-19,eje:291.67,mastil:-12};
+const casaHistorica={norte:277.65,sur:307.35,frente:73.5,fondo:-19,eje:291.67,mastil:-12,limiteJura:289.65,puertaJura:288};
 function construirCasaHistorica(){
  const {norte,sur,frente,fondo,eje,mastil}=casaHistorica;
  const cal=0xfff2da,madera=0x593422,azul=0x255087,teja=0xa24f32,bronce=0x886442;
@@ -570,7 +570,7 @@ function construirCasaHistorica(){
   b(root,x,4.46,z,ancho+.16,.18,largo+.16,teja);
   for(let u=.6;u<ancho;u+=1.24)b(root,x-ancho/2+u,4.1,z,.15,.2,largo,0x482918)
  }
- function galeria(x,z,largo,giro=false){
+ function galeria(x,z,largo,giro=false,accesoJura=false){
   sombraInterior(x,z,giro?2.84:largo,giro?largo:2.84,.17);
   const ala=group(root,x,0,z,giro?PI/2:0);
   b(ala,0,3.75,0,largo,.19,2.84,madera);
@@ -579,6 +579,7 @@ function construirCasaHistorica(){
   for(let i=0;i<=n;i++){
    const u=largo*(i/n-.5);
    if(giro&&Math.abs(z-u-eje)<1.4)continue;
+   if(accesoJura&&Math.abs(z-u-casaHistorica.puertaJura)<1.4)continue;
    b(ala,u,1.85,0,.2,3.7,.2,madera);
    b(ala,u,.28,0,.36,.56,.36,stone);
    b(ala,u,3.48,0,.8,.24,.31,madera);
@@ -634,15 +635,19 @@ function construirCasaHistorica(){
     block(x,z+s*3.73,2.72,.88)
    }
   }
-  for(const x of [a+1.44,c-1.44])galeria(x,centro,16.3,true)
+  galeria(a+1.44,centro,16.3,true,a===45);
+  galeria(c-1.44,centro,16.3,true,c===38)
  }
- for(const x of [38,45])pared(x,norte,sur,[282,287,eje,300]);
- for(const z of [284.5,289.25])pared(z,38,45,[41.5],true);
+ // Al entrar desde Congreso se mira al oeste. La derecha corresponde al norte.
+ const {puertaJura,limiteJura}=casaHistorica;
+ for(const x of [38,45])pared(x,norte,sur,[puertaJura,eje,297,303]);
+ for(const z of [limiteJura,293.7,300])pared(z,38,45,[41.5],true);
  cubierta(41.5,centro,7,29.7);
  function placa(x,z,texto,ancho=3.7){
   sign(root,x,3.66,z,ancho,.57,texto,'#392b20','#ffe2a4').rotation.y=PI/2
  }
- placa(45.24,eje,'SALÓN DE LA JURA');
+ placa(45.24,puertaJura,'SALÓN DE LA JURA',3.55);
+ placa(45.24,eje,'PATIO DEL ALJIBE',3.3);
  placa(38.24,eje,'PATIO DEL ALJIBE');
  placa(66.24,eje,'PRIMER PATIO');
  for(const x of [10,15])pared(x,norte,sur,[284,eje,300]);
@@ -658,32 +663,54 @@ function construirCasaHistorica(){
   for(const s of [-1,1])for(const t of [-1,1])b(asiento,s*.22,.26,t*.2,.07,.52,.07,madera);
   block(x,z,.56,.56)
  }
- b(root,41.5,.91,302,3.65,.18,1.36,madera);
- b(root,41.5,1.02,302,1.7,.04,1.1,0x37533b);
- b(root,41.5,1.06,302,.68,.03,.51,cream);
+ const mesaZ=norte+3.9;
+ b(root,41.5,.91,mesaZ,3.65,.18,1.36,madera);
+ b(root,41.5,1.02,mesaZ,1.7,.04,1.1,0x37533b);
+ b(root,41.5,1.06,mesaZ,.68,.03,.51,cream);
  for(const s of [-1,1]){
-  for(const t of [-1,1])b(root,41.5+s*1.58,.45,302+t*.5,.17,.9,.17,madera,round);
-  for(let i=0;i<7;i++)silla(41.5+s*2.65,293+i*1.07,-s*PI/2)
+  for(const t of [-1,1])b(root,41.5+s*1.58,.45,mesaZ+t*.5,.17,.9,.17,madera,round);
+  for(let i=0;i<5;i++)silla(41.5+s*2.65,mesaZ+1.45+i*.83,-s*PI/2)
  }
- block(41.5,302,3.65,1.36);
+ block(41.5,mesaZ,3.65,1.36);
  for(const x of [39.4,43.6]){
-  const bandera=group(root,x,0,305.85,PI);
+  const bandera=group(root,x,0,norte+1.1);
   b(bandera,0,1.68,0,.07,3.36,.07,bronce,round);
   b(bandera,0,3.4,0,.14,.23,.14,bronce,ball);
   for(let i=-1;i<=1;i++)b(bandera,i*.18,2.03,.07,.21,2.32,.1,i?0x78bce2:cal,cube,i*.06);
   b(bandera,0,.14,0,.6,.28,.6,madera,round);
-  block(x,305.85,.6,.6)
+  block(x,norte+1.1,.6,.6)
  }
- for(const x of [40.36,41.5,42.64])silla(x,303.45,PI);
- b(root,41.5,3.63,297,.06,1.2,.06,bronce,round);
+ for(const x of [40.36,41.5,42.64])silla(x,mesaZ-1.45,0);
+ b(root,41.5,3.63,285,.06,1.2,.06,bronce,round);
  for(let i=0;i<8;i++){
-  const brazo=group(root,41.5,3.05,297,i*PI/4);
+  const brazo=group(root,41.5,3.05,285,i*PI/4);
   b(brazo,.34,0,0,.74,.055,.055,bronce);
   b(brazo,.7,.16,0,.07,.29,.07,cream,round);
   b(brazo,.7,.34,0,.095,.17,.095,0xffcb64,ball,0,bright)
  }
+ const pasto=texture(512,512,(ctx,w,h)=>{
+  ctx.fillStyle='#60913d';
+  ctx.fillRect(0,0,w,h);
+  for(let i=0;i<29000;i++){
+   ctx.fillStyle=i%2?'#b8d96166':'#23482177';
+   ctx.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,2+Math.random()*5)
+  }
+ });
+ pasto.wrapS=pasto.wrapT=T.RepeatWrapping;
+ pasto.repeat.set(2,1);
+ const materialPasto=new T.MeshLambertMaterial({map:pasto});
+ function cesped(x,z,ancho,largo){
+  b(root,x,.054,z,ancho+.22,.078,largo+.22,0xb68a62);
+  b(root,x,.08,z,ancho,.032,largo,0xffffff,cube,0,materialPasto)
+ }
+ for(const x of [51,60,21,32]){
+  cesped(x,287.65,5.6,4.2);
+  cesped(x,296.7,5.6,5.4)
+ }
+ cesped(-4,285.8,14,6.7);
+ cesped(-4,299.2,14,9.4);
  function naranjo(x,z){
-  b(root,x+.55,.074,z+.32,4.7,.008,3.9,0x422a18,round,0,new T.MeshBasicMaterial({transparent:true,opacity:.26,depthWrite:false}));
+  b(root,x+.55,.103,z+.32,4.7,.008,3.9,0x422a18,round,0,new T.MeshBasicMaterial({transparent:true,opacity:.26,depthWrite:false}));
   b(root,x,.16,z,3.3,.27,3.3,stone,round);
   b(root,x,.31,z,3.04,.06,3.04,0x626a36,round);
   b(root,x,1.68,z,.31,3.3,.32,madera,cone);
