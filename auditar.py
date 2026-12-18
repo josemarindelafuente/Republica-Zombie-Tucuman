@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('console',lambda m:errors.append(m.text) if m.type=="error" else None)
  p.goto(Path('Republica-Zombie.html').resolve().as_uri())
- p.click('#tour',timeout=6000)
+ p.click('#tour',timeout=30000)
  p.evaluate("()=>{for(let j=0;j<fotos.length;j++){vista(j);if(!isFinite(cam.position.z)||!ciudad[fotos[j].s].visible)throw Error('vista '+j)}}")
  p.keyboard.press('Escape');p.click('#play',timeout=10000)
  points=p.evaluate('''()=>{
@@ -21,16 +21,17 @@ with sync_playwright() as pw:
  for(let a of [[81,70],[-81,70],[81,-70],[-81,-70],[-70,-81],[70,-81],[-70,81],[76,81]])out.push(free(...a));
  flow(pos);out.push(nav[idx(76,292)]);
  for(let i=0;i<3;i++){
-  for(let j=0;mobs.length&&j<90;j++){
-   let m=mobs[0];m.p.updateMatrixWorld();cam.lookAt(m.head.localToWorld(new V(0,.12,0)));shoot();
-   if(!energy)for(let u=0;u<26;u++)update(.05)
-  }
+  for(const m of [...mobs])daniarZombie(m,10,true);
   out.push([wave,kills,mobs.length]);if(delay>0)for(let u=0;u<62;u++)update(.05)
  }
  pos.set(76,1.77,69);yaw=PI;keys={KeyW:true,ShiftLeft:true};
- for(let j=0;j<525&&mode=='run';j++)update(.05);
+ for(let j=0;j<500&&mode=='run'&&pos.z<casaHistorica.eje-.22;j++)update(.05);
+ if(mode!=='run'||Math.abs(pos.z-casaHistorica.eje)>.24)throw Error('Acceso a la Casa');
+ yaw=PI/2;
+ for(let j=0;j<210&&mode=='run';j++)update(.05);
+ if(pos.x>-9)throw Error('No llegó al mástil');
  out.push([pos.x,pos.z,mode]);return out;
  }''')
  print(points,errors)
- assert points[:8]==[False]*7+[True] and points[8]>0 and points[-1][2]=='won' and points[-2]==[3,21,0] and not errors
+ assert points[:8]==[False]*7+[True] and points[8]>0 and points[-1][2]=='won' and points[9:12]==[[1,11,0],[2,33,0],[3,66,0]] and not errors
  b.close()

@@ -2,7 +2,7 @@
 
 **Versión 1.0 · Supervivencia en primera persona · Un jugador · PC**
 
-Siete salidas bloqueadas, tres oleadas de infectados y una sola vía de escape. Sobreviví en la Plaza Independencia de San Miguel de Tucumán y seguí por la peatonal Congreso hasta el portal azul de la Casa Histórica.
+Siete salidas bloqueadas, tres oleadas de infectados y una sola vía de escape. Sobreviví en la Plaza Independencia de San Miguel de Tucumán y seguí por la peatonal Congreso hasta el mástil del tercer patio de la Casa Histórica.
 
 ![Portada de República Zombie con la Catedral de Tucumán al fondo](docs/portada.jpg)
 

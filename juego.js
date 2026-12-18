@@ -42,7 +42,12 @@ c+=vec3(1.,.48,.15)*.12/(s+.07)+vec3(1.,.95,.65)*(1.-smoothstep(.052,.055,s));
 gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
 let dark=0x22252a,iron=0x32302b,cream=0xecd7b4,stone=0xad9278,red=0x99432b,blue=0x235485;
 let blocks=[];
-function block(x,z,w,d){blocks.push([x-w/2,z-d/2,x+w/2,z+d/2])}
+const obstaculosBajos=[];
+function block(x,z,w,d,altura=Infinity){
+ const caja=[x-w/2,z-d/2,x+w/2,z+d/2,altura];
+ blocks.push(caja);
+ if(Number.isFinite(altura))obstaculosBajos.push(caja)
+}
 function ground(x,z,w,d,y,col,tile){
  let t=texture(512,512,(c,W,H)=>{c.fillStyle=col;c.fillRect(0,0,W,H);for(let i=0;i<28000;i++){c.fillStyle=rand()<.5?'#00000019':'#ffeedd12';c.fillRect(rand()*512,rand()*512,rand()*6,rand()*5)}
  if(tile){c.strokeStyle='#27171766';for(let i=0;i<512;i+=64)for(let j=0;j<512;j+=128)c.strokeRect(j+(i%128?0:-64),i,128,64)}
@@ -134,6 +139,19 @@ function barricade(x,z,angle){
 }
 for(let s of [-1,1]){for(let t of [-1,1])barricade(81*s,69*t,PI/2);barricade(71*s,-80,0)}
 barricade(-71,81,0);barricade(61,229,PI/2);barricade(93,230,PI/2);
+function barricadaBaja(x,z,transversal){
+ const largo=3.6,fondo=.64,altura=.76;
+ const pieza=group(root,x,0,z,transversal?PI/2:0);
+ b(pieza,0,.12,0,largo,.24,fondo,0x71675c);
+ b(pieza,0,.49,0,largo-.12,.54,fondo-.22,0x9b9080);
+ for(const lado of [-1,1])for(const u of [-1.15,-.4,.4,1.15]){
+  b(pieza,u,.47,lado*.215,.22,.42,.015,0xdb9d34,cube,-.38)
+ }
+ block(x,z,transversal?fondo:largo,transversal?largo:fondo,altura)
+}
+barricadaBaja(-16,-53,false);
+barricadaBaja(57,64,true);
+barricadaBaja(78.7,377,false);
 sign(root,75.5,4.1,81,7.7,1.18,'CONGRESO   ↑', '#164743').rotation.y=PI;
 for(let x of [71.5,79.5])b(root,x,2,81,.14,4.3,.14,iron)
 let flames=[];
@@ -324,6 +342,7 @@ frenteSur(48.6,384,PI,24,7.6,stone);
 frenteSur(109.6,383,PI,22,12,cream);
 frenteSur(79.5,421,PI,30,8,stone);
 construirCruceSanLorenzo();
+construirCasaHistorica();
 construirFeriaSur();
 construirTribunal();
 const portonTematica=construirPlazaTematica();
@@ -741,8 +760,9 @@ flash.material=flash.material.clone();
 
 
 let mode='start',yaw=0,pitch=0,keys={},health,energy,wave,kills,delay,cd,reload,hit,ouch,firing=false,clock=0,step=0;
-const duracionSalto=.68,alturaSalto=1.15;
-let saltoRestante=0;
+const alturaSalto=1.15,duracionSalto=.68;
+const gravedadSalto=8*alturaSalto/duracionSalto**2,impulsoSalto=4*alturaSalto/duracionSalto;
+let alturaPies=0,velocidadVertical=0,apoyado=true;
 // Trazo breve del pulso y partículas de contacto reutilizables.
 const haloTex=texture(128,128,c=>{
  const g=c.createRadialGradient(64,64,0,64,64,64);
@@ -891,7 +911,8 @@ function actualizarMinimapa(p){
  $('planoHud').setAttribute('viewBox',[centroX-95,centroZ-95,190,190].join(' '));
  $('jugadorMapa').setAttribute('transform','translate('+p.x+' '+p.z+') rotate('+(-yaw*180/PI)+')')
 }
-function free(x,z,r=.41){
+function solapaCaja(x,z,r,a){return x>a[0]-r&&x<a[2]+r&&z>a[1]-r&&z<a[3]+r}
+function free(x,z,r=.41,altura=0){
  let dentro=x>-78.25+r&&x<78.45-r&&z>-77.49+r&&z<79.72-r;
  if(!dentro){
   if(z<78||z>finCongreso-r)return false;
@@ -899,12 +920,13 @@ function free(x,z,r=.41){
   else{
    let oeste=z<236?limite('A',z,1):limite('C',z,1),este=z<236?limite('B',z,-1):limite('D',z,-1);
    const patio=aperturaTematica===1&&z>350.55+r&&z<369.1&&x>38+r;
-   if((x<oeste+r&&!patio)||x>este-r)return false
+   const casa=z>casaHistorica.norte+r&&z<casaHistorica.sur-r&&x>casaHistorica.fondo+r;
+   if((x<oeste+r&&!patio&&!casa)||x>este-r)return false
   }
  }
- for(let a of blocks)if(x>a[0]-r&&x<a[2]+r&&z>a[1]-r&&z<a[3]+r)return false;return true
+ for(let a of blocks)if(altura<a[4]&&solapaCaja(x,z,r,a))return false;return true
 }
-function move(p,x,z){if(free(p.x+x,p.z))p.x+=x;if(free(p.x,p.z+z))p.z+=z}
+function move(p,x,z,altura=0){if(free(p.x+x,p.z,.41,altura))p.x+=x;if(free(p.x,p.z+z,.41,altura))p.z+=z}
 const idx=(x,z)=>Math.round(x)+99+200*(Math.round(z)+82),nav=new Int32Array(200*(finCongreso+85)),pass=nav.slice(),queue=nav.slice(),dirs=[1,-1,200,-200];
 for(let z=-80;z<=finCongreso;z++)for(let x=-80;x<=97;x++)pass[idx(x,z)]=+free(x,z,.53);
 // El recorrido se calcula desde el jugador hacia los zombis. Cada salida
@@ -1095,7 +1117,7 @@ function primeraOleada(p,comunes,tipo){
  }
 }
 function start(){
- saltoRestante=0;step=0;
+ alturaPies=velocidadVertical=step=0;apoyado=true;
  portalDeLlegada=null;
  avisoPortal.textContent='';
  ajustarPorton(0);actualizarPasoTematica();
@@ -1126,7 +1148,7 @@ onkeydown=e=>{
  if(mode!=='run')return;
  if(e.code==='Space'){
   e.preventDefault();
-  if(!e.repeat&&saltoRestante===0)saltoRestante=duracionSalto;
+  if(!e.repeat&&apoyado){velocidadVertical=impulsoSalto;apoyado=false}
   return
  }
  const tecla=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);
@@ -1268,17 +1290,21 @@ function update(dt){
  actualizarMuertes(dt);
  let p=cam.position,dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyS?1:0)-(keys.KeyW?1:0),speed=(keys.ShiftLeft||keys.ShiftRight?9:5.4)*dt/Math.max(1,Math.hypot(dx,dz));
  const px=p.x,pz=p.z;
- move(p,(Math.cos(yaw)*dx+Math.sin(yaw)*dz)*speed,(Math.cos(yaw)*dz-Math.sin(yaw)*dx)*speed);
- audioJuego.entorno(dt,saltoRestante>0?0:Math.hypot(px-p.x,pz-p.z));
+ const siguienteAltura=alturaPies+velocidadVertical*dt-gravedadSalto*dt*dt/2;
+ move(p,(Math.cos(yaw)*dx+Math.sin(yaw)*dz)*speed,(Math.cos(yaw)*dz-Math.sin(yaw)*dx)*speed,Math.max(alturaPies,siguienteAltura));
+ audioJuego.entorno(dt,apoyado?Math.hypot(px-p.x,pz-p.z):0);
  tiempoPortal.value=clock;
  actualizarPortales(p,dx,dz);
  actualizarPorton(p,dt);
  actualizarEncerrados(p,dt);
  actualizarMilanesas(p,dt);
- if(saltoRestante===0&&(dx||dz))step+=speed*2;
- saltoRestante=Math.max(0,saltoRestante-dt);
- const faseSalto=saltoRestante/duracionSalto;
- p.y=1.77+.036*Math.sin(step)+4*alturaSalto*faseSalto*(1-faseSalto);
+ let suelo=0;
+ for(const caja of obstaculosBajos)if(solapaCaja(p.x,p.z,.41,caja))suelo=Math.max(suelo,caja[4]);
+ apoyado=siguienteAltura<=suelo;
+ alturaPies=Math.max(suelo,siguienteAltura);
+ velocidadVertical=apoyado?0:velocidadVertical-gravedadSalto*dt;
+ if(apoyado&&(dx||dz))step+=speed*2;
+ p.y=1.77+alturaPies+.036*Math.sin(step);
  cam.rotation.set(pitch,yaw,0,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){energy=armaActual.carga;audioJuego.listo()}}
  if(firing&&cd<=0&&!reload)shoot();
@@ -1299,14 +1325,31 @@ function update(dt){
  }
  if(health<=0)return menu('lost');
  let done=wave===3&&!mobs.some(m=>!m.deTematica);
- if(done){goal=p.z<78?new V(76,0,75):new V(74.4,0,291.65);near=Math.hypot(goal.x-p.x,goal.z-p.z);if(p.z>70&&p.x>72)goal=new V(74.4,0,291.65);if(p.z>78&&near<5.2)return menu('won')}
+ const casa=casaHistorica;
+ const enCasa=p.x<casa.frente&&p.z>casa.norte&&p.z<casa.sur;
+ if(done){
+  goal=new V(76,0,casa.eje);
+  if(p.z<78&&(p.z<70||p.x<72))goal.z=75;
+  else if(enCasa||Math.abs(p.z-casa.eje)<.8)goal.x=casa.mastil;
+  if(enCasa&&Math.hypot(p.x-casa.mastil,p.z-casa.eje)<3)return menu('won')
+ }
  $('arrow').hidden=!goal;if(goal)$('arrow').style.transform='translate(-50%,-50%) rotate('+(Math.atan2(goal.x-p.x,p.z-goal.z)+yaw)+'rad)';
  $('hp').textContent=health;$('bar').style.width=health+'%';$('blood').style.opacity=ouch*1.8;$('aim').textContent=hit>0?'×':'+';$('aim').style.color=hit>0?'coral':'white';
  const enFeria=p.x<feriaSur.frente&&p.z>=feriaSur.norte&&p.z<=feriaSur.sur;
- const zona=enFeria?'FERIA PLAZA SUR':p.z>80?'CONGRESO':'PLAZA INDEPENDENCIA';
+ let zona=enFeria?'FERIA PLAZA SUR':p.z>80?'CONGRESO':'PLAZA INDEPENDENCIA';
+ if(enCasa){
+  zona='CASA HISTÓRICA';
+  if(p.x>66)zona+=' · ACCESO';
+  else if(p.x>45)zona+=' · PRIMER PATIO';
+  else if(p.x>38&&p.z>289.25)zona+=' · SALÓN DE LA JURA';
+  else if(p.x<=38&&p.x>15)zona+=' · PATIO DEL ALJIBE';
+  else if(p.x<10)zona+=' · PATIO DE HOMENAJES'
+ }
  $('top').innerHTML='<i>◆</i> '+zona+'<br><br>OLEADA 0'+wave+' / 03';
- $('mission').textContent=done?'Llegá a la Casa Histórica':mobs.length+' infectados  ·  '+kills+' bajas';
- $('msg').textContent=reload?'Recargando…':delay>0?'Oleada superada  ·  +22 de salud':done?(p.z<70?'Buscá la salida por Congreso':'Casa Histórica  ·  '+Math.round(Math.hypot(74.4-p.x,291.65-p.z))+' m'):'';
+ $('mission').textContent=done?(enCasa?'Llegá al mástil del tercer patio':'Entrá a la Casa Histórica'):mobs.length+' infectados  ·  '+kills+' bajas';
+ const destino=enCasa?'Mástil del tercer patio':'Casa Histórica';
+ const distancia=Math.hypot((enCasa?casa.mastil:casa.frente)-p.x,casa.eje-p.z);
+ $('msg').textContent=reload?'Recargando…':delay>0?'Oleada superada  ·  +22 de salud':done?(p.z<70?'Buscá la salida por Congreso':destino+'  ·  '+Math.round(distancia)+' m'):'';
  $('ammo').innerHTML='<small>'+armaActual.nombre.toLocaleUpperCase('es-AR')+' &nbsp;</small> <strong>'+energy+'</strong> / '+armaActual.carga
 }
 cam.position.set(52,1.55,34);cam.rotation.set(.18,PI+.31,0,'YXZ');

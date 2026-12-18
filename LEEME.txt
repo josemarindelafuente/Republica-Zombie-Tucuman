@@ -3,7 +3,7 @@ República Zombie - Con lechuga, tomate y mucho picante • Plaza Independencia 
 JUGAR
 Abrí index.html después de extraer el ZIP. También se puede abrir directamente Republica-Zombie.html, la versión autónoma. Chrome o Edge para PC con WebGL, teclado y mouse. No necesita Internet.
 
-WASD para moverte, mouse para apuntar, clic izquierdo para disparar, Shift para correr, barra espaciadora para saltar, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hacia el portal azul de la Casa Histórica. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
+WASD para moverte, mouse para apuntar, clic izquierdo para disparar, Shift para correr, barra espaciadora para saltar, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hacia el mástil del tercer patio de la Casa Histórica. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
 
 La energía de cada zombi aparece sobre su cabeza después del primer impacto que sobrevive. Los zombis comunes se desarman al caer y dicen una frase al azar. La voz sintética en español viene incluida y funciona sin conexión.
 
@@ -30,7 +30,7 @@ Se incluyeron 30 tramos frente a la plaza (9 San Martín, 8 Laprida, 9 sobre 24 
 
 La parcela describe un terreno y puede contener varios locales, espacios abiertos o más de una construcción. Los conteos son de tramos parcelarios, sin garantía de coincidir con el número actual de edificios, casas o locales independientes. El ancho de la fachada efectivamente construida puede diferir cuando existen patios, retiros, ochavas o frentes quebrados. El juego utiliza las longitudes sin redondear entre los vértices locales. Las pequeñas irregularidades se simplificaron, especialmente en Congreso 100 y Crisóstomo Álvarez. La columna de altura indica la escala vertical artística de referencia, que puede excluir remates. Las alturas son estimaciones basadas en los pisos, las fotos y la capa de construcciones disponible, incompleta en algunos lotes. Los usos y carteles pueden corresponder a épocas distintas.
 
-En Frentes.csv, “Modelo de referencia” indica que se usaron vistas o descripciones específicas del edificio. “Interpretación” indica menor certeza de diseño o uso. Fachadas, comercios, arbolado y mobiliario se interpretaron en 3D. La destrucción, el fuego, las barricadas y los infectados son ficticios. El visor y la partida se limitan a exteriores.
+En Frentes.csv, “Modelo de referencia” indica que se usaron vistas o descripciones específicas del edificio. “Interpretación” indica menor certeza de diseño o uso. Fachadas, comercios, arbolado y mobiliario se interpretaron en 3D. La destrucción, el fuego, las barricadas y los infectados son ficticios. La Casa Histórica incluye una interpretación jugable de sus salas y tres patios.
 
 COMPARACIÓN CON STREET VIEW
 Se revisaron panoramas de Google Maps mediante sus vistas previas a lo largo de las cuatro calles y en ambas veredas de las dos cuadras de Congreso. Los enlaces por frente están en el visor y en Frentes.csv. Algunos encuadres abarcan varios padrones. La fecha varía, especialmente en las peatonales. Google puede reemplazar una vista o cambiar el encuadre.
