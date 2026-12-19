@@ -587,24 +587,167 @@ function construirCiudad(){
   for(let i=0;i<8;i++)obj((i-3.5)*2.65,9.96,.19,.19,9.92,.24,C);
   for(let i of [-2,-1,0,1,2]){obj(i*3.64,2,.39,2.88,3.81,.13,G);for(let j of [-1,0,1])obj(i*3.64+j*1.36,2,.48,.066,3.81,.07,M)}
   break;
- case 'caja':
-  pared(h,0xe4d9c5);cornisa(h);lineas(1,h,w,.01,0xb4a48d);
-  for(let j=0;j<3;j++){
-   let x=(j-1)*4.25;vano(x,9.69,2.31,5.7,0,0,C,0x414044,2);vano(x,16.38,2.41,2.7,0,0,C,0x655a49,1)
+ case 'caja':{
+  // San Martín 469. El pórtico se retranquea respecto del plano de piedra.
+  const piedra=0xe0dcd3,clara=0xf3efe6,junta=0xc9c4bb,metal=0x292c30,bronce=0xb19965;
+  const dintel=9.32,corona=22.28,ancho=12.36;
+  pared(corona,piedra,12,-2.46);
+  obj(0,(dintel+corona)/2,-1.24,w,corona-dintel,2.48,piedra);
+  for(const lado of [-1,1]){
+   const x=lado*(w+ancho)/4;
+   pared(dintel,piedra,2.48,0,(w-ancho)/2,x);
+   obj(x,.39,.04,(w-ancho)/2,.78,.18,0x837e76);
+   obj(lado*6.21,4.63,-1.21,.23,9.26,2.45,junta);
+   for(let j=0;j<12;j++)obj(x,.81+j*.73,.013,(w-ancho)/2,.014,.021,junta)
   }
-  obj(0,3.57,.19,10,7.2,.45,F);vidrio(0,2.78,.54,9.79,5.32);
-  reja(0,.12,.61,9.71,5.19,0xb0925e,36);balaustres(0,5.44,.67,9.71);
-  serie(10,9.51,x=>{flor(x,4.78,.67,.16,0xc7a975);obj(x,2.4,.65,.081,4.53,.1,0xb49969)});
-  for(let x of [-3.05,0,3.05])obj(x,2.68,.67,.16,5.33,.22,M);
-  for(let j=-1;j<=1;j++)persiana(j*4.25,13.98,.42,2.3,1.41,0xb69e7d);
-  for(let s of [-1,1]){
-   pil(s*5.43,0,8,1.27,.42);medalla(6.45*s,21.52,.3,2,2,M);medalla(6.45*s,21.52,.46,1.65,1.65,C);
-   bandera(s*2.17,15.64,.66,5.48);
-   obj(6.8*s,4.73,.55,.48,2.76,.5,0x634928);
-   obj(6.8*s,4.73,.83,.34,2.48,.11,0xe1ba7b);reja(6.8*s,3.47,.94,.41,2.49,F,2)
+  // Inscripciones en relieve con trazos de ancho uniforme.
+  const signos={
+   A:'0,0 .5,1 1,0|.22,.41 .78,.41',E:'1,1 0,1 0,0 1,0|0,.52 .83,.52',
+   H:'0,1 0,0|1,1 1,0|0,.5 1,.5',L:'0,1 0,0 1,0',J:'1,1 1,.29 .94,.13 .78,.02 .48,0 .22,.03 .05,.17 0,.29',
+   U:'0,1 0,.31 .05,.17 .2,.05 .5,0 .8,.05 .95,.17 1,.31 1,1',
+   P:'0,0 0,1 .68,1 .91,.94 1,.78 .96,.61 .78,.5 0,.5',
+   D:'0,0 0,1 .53,1 .8,.92 .95,.75 1,.5 .95,.25 .8,.08 .53,0 0,0',
+   S:'1,.86 .84,.97 .53,1 .22,.97 .04,.85 .04,.69 .18,.58 .82,.43 .97,.31 .94,.14 .75,.03 .49,0 .2,.04 0,.17'
+  };
+  signos.R=signos.P+'|.53,.5 1,0';
+  function inscripcion(texto,y,z,l,alto,color){
+   const paso=l/texto.length,an=paso*.76,trazo=alto*.112;
+   for(let j=0;j<texto.length;j++){
+    const letra=texto[j],x=paso*(j-(texto.length-1)/2);
+    if(letra===' ')continue;
+    if(letra==='O'||letra==='C'){
+     const inicio=letra==='C'?.69:0;
+     const g=new T.TorusGeometry(.5,trazo/(alto+an),6,32,2*PI-2*inicio);
+     g.rotateZ(inicio);
+     obj(x,y,z,an,alto,.96*alto,color,g);
+     continue
+    }
+    for(const linea of signos[letra].split('|')){
+     const puntos=linea.split(' ').map(q=>q.split(',').map(Number));
+     for(let k=1;k<puntos.length;k++){
+      const [a,b]=puntos[k-1],[c,d]=puntos[k];
+      const dx=(c-a)*an,dy=(d-b)*alto;
+      obj(x+(a+c-1)*an/2,y+(b+d-1)*alto/2,z,Math.hypot(dx,dy)+trazo*.47,trazo,trazo*1.52,color,cube,Math.atan2(dy,dx))
+     }
+    }
+   }
   }
-  faja(7.74,C,.79,.96,.19,12.48);
-  letrero('CAJA POPULAR',21.88,9.4,1.21,'#cebfa5',0,.22,'#564431');letrero('DE AHORROS',20.74,8.32,1,'#cebfa5',0,.22,'#564431');break;
+  // Tres paños de vidrio con marcos oscuros, bandas de seguridad y puertas.
+  obj(0,.054,-1.04,ancho,.114,3.09,0x7f7770);
+  for(const s of [-1,1]){
+   obj(3.72*s,4.61,-1.35,.74,9.22,2.19,piedra);
+   obj(3.72*s,2.84,-.199,.51,5.5,.12,clara);
+   for(let i=0;i<6;i++)obj(3.72*s,.96+i*.914,-.133,.51,.019,.023,junta)
+  }
+  for(const i of [-1,0,1]){
+   const a=i?2.05:6.65,x=i*5.12,n=i?1:5;
+   if(i)vidrio(x,2.96,-2.23,a,5.72,0,0xd3e1ed);
+   else pintar(0,2.96,-2.23,a,5.72,'reflejoCaja',(c,u,v)=>{
+    const cielo=c.createLinearGradient(0,0,0,v);
+    for(const [y,col] of [[0,'#29343f'],[.26,'#7394af'],[.53,'#415365'],[.58,'#283942'],[1,'#131b23']])cielo.addColorStop(y,col);
+    c.fillStyle=cielo;c.fillRect(0,0,u,v);
+    // Reflejo fijo del follaje, recortado al dintel de las puertas.
+    c.save();c.beginPath();c.rect(0,0,u,v*.567);c.clip();
+    for(const [x,y,r] of [[.16,.38,.19],[.39,.51,.14],[.83,.46,.12],[.97,.33,.09]]){
+     c.fillStyle='#263c41aa';c.fillRect(x*u,y*v,11,v);
+     for(let k=0;k<210;k++){
+      const t=k*2.4,d=Math.sqrt(k/210)*r;
+      c.fillStyle=['#243c4480','#26403f99','#1f313594','#33494c85'][k%4];
+      c.beginPath();c.arc((x+d*Math.cos(t))*u,(y+d*Math.sin(t))*v,4+7*(1+Math.cos(k*3.3)),0,2*PI);c.fill()
+     }
+    }
+    c.restore()
+   },0xffffff,false,768,640);
+   for(let j=0;j<=n;j++)obj(x-a/2+j*a/n,2.96,-2.155,.078,5.74,.135,metal);
+   for(let j=0;j<6;j++)obj(x,2.57+j*.63,-2.14,a,.067,.134,metal);
+   obj(x,7.82,-2.26,a,2.96,.17,0x1b1d21);
+   reja(x,6.41,-2.13,a,2.76,0x3a3936,Math.round(a*6));
+   if(!i){
+    for(const y of [2.86,3.75])obj(0,y,-2.04,a,.113,.042,0xe2c651);
+    for(let j=-2;j<=2;j++){
+     obj(j*1.33,.24,-2.04,1.24,.19,.08,metal);
+     medalla(j*1.33,1.64,-2.03,.51,.23,0xc1b06e);
+     medalla(j*1.33,1.64,-1.966,.44,.177,0x817647);
+     medalla(j*1.33,1.64,-1.901,.31,.119,0xd2b867);
+     obj(j*1.33+.49,1.21,-1.97,.054,.66,.088,L)
+    }
+   }
+  }
+  obj(0,6.07,-1.12,ancho,.87,1.93,piedra);
+  inscripcion('CAJA POPULAR DE AHORROS',6.07,-.128,9.64,.39,0x917137);
+  // Casetones del cielorraso y luminarias del acceso.
+  serie(6,12,x=>{
+   obj(x,9.28,-1.21,1.74,.13,1.96,L);
+   obj(x,9.19,-1.21,1.49,.09,1.71,0x554e48);
+   obj(x,9.11,-1.21,.39,.08,.39,0xffedbc)
+  });
+  for(const s of [-1,1]){
+   obj(s*5.11,5.59,-1.16,.41,.08,.42,F);
+   obj(s*5.11,5.54,-1.16,.31,.04,.31,0xffe9bc)
+  }
+  // Franjas verticales de piedra con carpinterías metálicas rehundidas.
+  for(let i=-1;i<=1;i++){
+   const x=i*5.32,a=i?2.53:3.48;
+   obj(x,14.31,.021,a+.32,9.67,.081,0xa19a8d);
+   obj(x,14.34,.064,a+.16,9.51,.061,junta);
+   for(const [y,l,cierre] of [[9.63,4.29,[1.13,.48,1.65][i+1]],[15.61,3.43,[1.17,1.39,1.97][i+1]]]){
+    obj(x,y+l/2,.123,a,l,.087,0x202734);
+    for(const s of [-1,1]){
+     obj(x+s*a*.286,y+l/2,.191,.113,l,.092,0x897969);
+     obj(x+s*a*.5,y+l/2,.191,.084,l,.107,0x695f55)
+    }
+    for(let j=1;j<=2;j++)obj(x,y+l*j/3,.19,a,.066,.077,0x61574e);
+    obj(x,y+l-cierre*.5,.268,a,cierre,.134,i<0?0x998d7c:0x977a56);
+    for(let j=.07;j<cierre;j+=.093)obj(x,y+l-j,.343,a,.018,.033,0x685a48);
+    obj(x,y+l+.025,.23,a+.17,.067,.39,0x786b5b)
+   }
+   obj(x,14.775,.158,a+.09,1.61,.147,piedra);
+   obj(x,9.55,.174,a+.21,.14,.32,clara);
+   for(const s of [-1,1])obj(x+s*(a*.5+.21),14.28,.177,.17,9.65,.331,piedra)
+  }
+  // Cornisa lisa y pisos retirados en gradas.
+  for(const [y,a,z] of [[22.26,w,.01],[23.07,w-1.15,-.92],[23.94,w-2.48,-1.93]]){
+   obj(0,y-.424,z-3,a,.876,6,piedra);
+   faja(y,clara,.088,.102,z,a)
+  }
+  for(let j=-3;j<=3;j++){
+   for(let k=-2;k<=2;k++)obj(j*2.15+k*.164,23.58,-1.89,.079,.67,.144,junta)
+  }
+  for(const [nombre,y,a] of [['CAJA POPULAR',21.25,9.38],['DE AHORROS',20.19,8.06]]){
+   inscripcion(nombre,y-.059,.048,a,.634,0x736b61);
+   inscripcion(nombre,y,.127,a,.634,0xb3a799)
+  }
+  const aro=new T.TorusGeometry(.47,.036,8,44);
+  for(const s of [-1,1]){
+   const x=s*6.79;
+   medalla(x,20.69,.087,2.04,2.04,junta);
+   obj(x,20.69,.192,2.06,2.06,2.06,clara,aro);
+   for(let j=0;j<16;j++){
+    const t=j*PI/8;
+    obj(x+.71*Math.sin(t),20.69+.71*Math.cos(t),.193,.18,.286,.133,clara,ball,.61-t)
+   }
+   obj(x,20.79,.21,.89,.88,.145,piedra);
+   for(let j=-2;j<=2;j++)obj(x+j*.148,20.72,.296,.036,.66,.047,L);
+   obj(x,20.36,.212,.89,.31,.14,piedra,fronton,PI);
+   obj(x,21.23,.24,1.06,.09,.146,clara);
+   obj(s*4.14,18.83,.784,.055,.057,1.51,iron);
+   const soporte=p;
+   p=group(soporte,s*4.14,18.85,1.479,s*.48);
+   for(let j=0;j<10;j++){
+    const v=.098*Math.sin(j*.86),u=.12*Math.sin(j*.61);
+    for(let k=-1;k<=1;k++)obj(k*.21+u,-.184-j*.369,v,.222,.39,.051,k?0x72b5da:clara,cube,.17*Math.cos(j*.61))
+   }
+   p=soporte
+  }
+  for(let i=-2;i<=2;i++){
+   obj(i*3.7,22.62,.04,.051,.773,.062,iron);
+   obj(i*3.7,23,.047,.48,.219,.22,F)
+  }
+  obj(0,23.81,-.21,.069,3.16,.069,iron,round);
+  for(let i=0;i<12;i++)for(let j=0;j<3;j++){
+   obj(.103+i*.2,25.21-j*.39-.052*i,-.21+.18*Math.sin(i*.53),.225,.41,.052,j===1?clara:0x6bb1d2,cube,-.244).rotation.y=-.42*Math.cos(i*.53)
+  }
+  break}
  case 'jockey':
   pared(15,0xe3d1b7);tejado(15,w,4);cornisa(15);faja(4.8,C,.42,.42);
   serie(3,w-.68,(x,i)=>{
@@ -671,29 +814,185 @@ function construirCiudad(){
   }
   vano(0,6.08,2.41,3.75,0,0,M,G,2);balcon(0,6,5,1.12);vano(0,10.51,1.26,1.65,.51,.2,M,D);break;
  case 'banco':
- case 'bancoCh':
-  pared(h,0xcebcaa,22);lineas(0,h);cornisa(h);faja(6.6,M,.32,.48);
-  if(k=='bancoCh'){
-   for(let s of [-1,1])column(p,3.3*s,.5,.42,15,.92);
-   obj(0,3,.21,4,6,.34,0x173948);
-   for(let s of [-1,1]){
-    bandera(s*2.46,12.4,.9,4.7);
-    for(let j=0;j<5;j++)for(let i=0;i<2;i++){
-     let x=s*(.49+i*.94),y=.62+j*1.17;
-     obj(x,y,.4,.83,1.06,.11,0xaf9157);obj(x,y,.48,.7,.91,.1,0x2b4853);
-     flor(x,y,.57,.134,0xbe9f63)
-    }
-   }
-   cartel(0,6.61,.61,5.42,.85,'SECRETARÍA DE ESTADO','#282829','#debf72','H A C I E N D A');
-   vano(0,7.57,4.37,4.31,1.95);rayos(0,9.94,.41,1.87,L);
-   serie(3,5.49,x=>vano(x,12.69,1.19,1.43));
-   medalla(0,17.11,.62,1.77,1.77,F);medalla(0,17.11,.71,1.46,1.46,C);
-   obj(0,17.29,.82,.063,.52,.07,D);obj(.2,17.03,.82,.58,.064,.09,D,cube,-.43);
-   obj(0,16,.02,w+.35,2.66,.35,L,fronton);obj(0,16.35,.4,w-1.43,1.68,.15,M,fronton)
-  }else{
-   faja(.38,0x736454,.72,.24);let n=Math.round(w/4.85);serie(n,w,x=>{persiana(x,10.85,.41,3.06,1.05);rayos(x,11.98,.39,1.47,F);vano(x,.8,2.46,4.59);reja(x,.91,.41,2.42,4.27);vano(x,7.42,3.12,6.11,1.54);pil(x-w/n/2,0,h,.62)})
+ case 'bancoCh':{
+  const esquina=k==='bancoCh',piedra=0xd7cec0,claro=0xf1e9d9,junta=0xada398;
+  const granito=0x645e5a,laton=0xc6a461,vidrio=0x34424a,cortina=0xb7b3a9;
+  // Las tres caras comparten niveles y remate horizontal.
+  pared(h,piedra,22);
+  const arcoBanco=new T.Shape();
+  arcoBanco.absarc(0,0,1.09,0,PI,false);
+  arcoBanco.absarc(0,0,1,PI,0,true);
+  arcoBanco.closePath();
+  const moldura=new T.ExtrudeGeometry(arcoBanco,{depth:1,curveSegments:24,bevelEnabled:false});
+  function arcoDoble(x,y,z,r){
+   obj(x,y,z,r,r,.19,claro,moldura);
+   obj(x,y,z-.03,r+.17,r+.17,.12,L,moldura);
+   obj(x,y+r+.15,z+.13,.29,.49,.33,claro);
+   for(const s of [-1,1])obj(x+s*(r+.11),y,z,.47,.12,.49,claro)
   }
-  break;
+  function remate(y,z,a,x=0){
+   const n=Math.ceil(a/.57);
+   serie(n,a,u=>obj(u,y-.32,z+.21,.21,.28,.43,L),x);
+   faja(y-.51,junta,.08,.19,z,a,x);
+   faja(y-.15,claro,.16,.41,z,a,x);
+   faja(y,piedra,.15,.56,z,a+.09,x);
+   faja(y+.12,claro,.09,.59,z,a+.12,x)
+  }
+  function celosia(x,y,z,a,l,c){
+   obj(x,y+l/2,z,a,l,.084,c);
+   for(let u=.072;u<l;u+=.107)obj(x,y+u,z+.05,a,.016,.023,0x726e68)
+  }
+  function aberturaAlta(x,a,y,z,cierre){
+   obj(x,y+1.17,z,a+.27,2.59,.2,junta);
+   obj(x,y+1.17,z+.11,a,2.35,.12,vidrio);
+   obj(x,y+1.12,z+.2,.065,2.25,.08,L);
+   celosia(x,y+2.35-cierre,z+.26,a,cierre,cortina);
+   for(const s of [-1,1])obj(x+s*(a/2+.09),y+1.17,z+.21,.16,2.46,.26,claro);
+   obj(x,y+2.47,z+.22,a+.58,.13,.35,claro);
+   obj(x,y-.08,z+.27,a+.54,.19,.64,claro);
+   for(const s of [-1,1])obj(x+s*a*.41,y-.31,z+.24,.24,.36,.44,L)
+  }
+  remate(h,esquina?.24:0,w);
+  faja(h-1.33,claro,.12,.21);
+  if(!esquina){
+   faja(.87,granito,1.76,.145);
+   faja(1.8,L,.14,.23);
+   faja(5.71,claro,.18,.21);
+   faja(5.88,junta,.065,.17);
+   // Vanos rectos en planta baja, arcos en el piso noble y persianas arriba.
+   const n=Math.round((w-2.6)/3.67),paso=(w-2.6)/n;
+   for(let y=2.16;y<10.38;y+=.4)faja(y,junta,.024,.035);
+   serie(n,w-2.6,(x,i)=>{
+    const a=paso*.716,r=a*.5;
+    obj(x,3.42,.08,a+.14,3.17,.16,granito);
+    celosia(x,1.88,.2,a,3.04,0x98928a);
+    obj(x,5.04,.19,a+.29,.19,.35,L);
+    hueco(x,5.98,a,3.69,vidrio,r,.15);
+    hueco(x,8.14,a-.06,r-.03,0x827e77,r-.03,.22);
+    for(let j=1;j<=10;j++){
+     const t=j/11;
+     obj(x,8.14+t*(r-.04),.31,(a-.06)*Math.sqrt(1-t*t),.027,.04,0x504f49)
+    }
+    arcoDoble(x,8.14,.27,r);
+    for(let j=-1;j<=1;j++)obj(x+j*a*.25,7.02,.27,.051,2.09,.06,iron);
+    obj(x,8.1,.28,a,.085,.12,iron);
+    obj(x,5.98,.22,a+.26,.19,.45,claro);
+    aberturaAlta(x,a-.22,10.84,.09,[1.76,1.44,2.03,1.64][i%4]);
+    if(i<n-1){
+     const u=x+paso/2;
+     obj(u,6.51,.26,.17,.64,.31,iron);
+     obj(u,6.81,.46,.31,.28,.28,0xd8ba82,round);
+     obj(u,7.02,.46,.49,.22,.49,iron,cone)
+    }
+   });
+   for(const s of [-1,1])for(let j=0;j<32;j++)
+    obj(s*(w/2-.69),2.03+j*.397,.14,1.38,.369,.36,piedra);
+   break
+  }
+  // Ochava sobre Laprida y San Martín. Acceso de bronce y vidrio.
+  for(let y=.48;y<14.5;y+=.51)faja(y,0xbcb3a9,.018,.027);
+  // Vereda de la ochava y cordón de piedra.
+  obj(0,-.05,1.44,w+.06,.132,3.07,0xaa9680);
+  obj(0,-.04,3.01,w,.113,.128,0xe0b05a);
+  for(let i=-6;i<=6;i++)obj(i*.57,.019,1.54,.014,.006,2.84,0x776e62);
+  for(let j=1;j<6;j++)obj(0,.019,j*.52,w,.006,.014,0x776e62);
+  for(const s of [-1,1]){
+   const x=s*3.28;
+   obj(x,7.24,.12,1.12,14.48,.38,piedra);
+   obj(x,.88,.28,1.25,1.76,.54,granito);
+   obj(x,1.81,.3,1.27,.12,.61,L);
+   for(const j of [-1,1])obj(x+j*.29,12.89,.36,.077,2.68,.12,junta);
+   obj(x,14.21,.38,.7,.09,.11,L);
+   obj(x,13.96,.38,.41,.35,.16,claro);
+   for(let j=-1;j<=1;j++)flor(x+j*.31,15.04,.31,.121,L)
+  }
+  obj(0,2.43,.1,4.32,4.87,.18,0x877566);
+  obj(0,2.29,.22,3.79,4.59,.14,0x14242c);
+  obj(0,2.32,.315,1.98,4.24,.08,0x223044);
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){
+    const y=.75+1.044*j;
+    obj(s*.448,y,.37,.809,.97,.042,0x162231);
+    obj(s*.448,y,.402,.69,.86,.036,0x2a3a4c)
+   }
+   obj(s*.127,1.61,.457,.052,.64,.085,laton);
+   obj(s*2.005,4.31,.66,.103,.099,.54,0x63584a);
+   obj(s*2.005,4.25,.91,.28,.109,.28,F,round)
+  }
+  obj(0,3.9,.37,1.88,1.01,.04,0xb4835c);
+  medalla(0,3.94,.433,.43,.57,0x352c24);
+  medalla(0,3.94,.501,.31,.42,0x67513a);
+  for(const lado of [-1,1])for(let j=0;j<6;j++){
+   const a=j*.41-1.05;
+   obj(lado*.255*Math.cos(a),3.93+.322*Math.sin(a),.533,.082,.153,.049,0x4a3621,ball,-lado*(a+.63))
+  }
+  rayos(0,4.216,.53,.137,0x51402b);
+  for(const s of [-1,1]){
+   const x=1.389*s;
+   obj(x,2.31,.37,.911,4.57,.12,0x315665);
+   for(let j=0;j<6;j++){
+    const y=.45+j*.711;
+    obj(x,y,.46,.71,.654,.08,laton);
+    obj(x,y,.51,.62,.574,.05,0x455961);
+    obj(x,y,.55,.47,.443,.045,0x80785a);
+    flor(x,y,.595,.091,laton)
+   }
+   obj(s*.917,1.75,.43,.047,3.47,.06,laton);
+   const u=s*2.36;
+   obj(u,2.77,.73,.54,4.64,.54,claro,round);
+   for(const [y,a,l,c] of [[.32,.93,.64,granito],[.7,.84,.148,L],[.83,.7,.122,claro],[4.79,.64,.12,L],[4.94,.77,.181,claro],[5.08,.86,.14,L]])
+    obj(u,y,.73,a,l,a,c);
+  }
+  for(let j=0;j<3;j++)obj(0,.035+j*.07,1.13-j*.29,3.77,.08,.37,granito);
+  obj(0,5.63,.62,5.59,1.07,1.14,piedra);
+  pintar(0,5.64,1.206,5.36,.57,'letreroHacienda',(c,u,v)=>{
+   c.fillStyle='#282829';c.fillRect(0,0,u,v);
+   c.strokeStyle='#a38d65';c.lineWidth=4;c.strokeRect(5,5,u-10,v-10);
+   c.fillStyle='#e1c792';c.font='bold 84px Georgia';c.textBaseline='middle';c.textAlign='center';
+   c.fillText('SECRETARIA DE ESTADO DE HACIENDA',u/2,v*.53,u-57)
+  },0xffffff,false,1536,160);
+  remate(6.36,.72,5.83);
+  // Reloj encastrado en el arco, con dos volutas simétricas.
+  hueco(0,6.51,3.98,2.29,0x797570,1.99,.14);
+  for(let j=0;j<18;j++)obj(0,6.81+j*.108,.208,3.95*Math.sqrt(1-(j/18)**2),.029,.05,0x54514f);
+  arcoDoble(0,6.81,.28,2);
+  for(const s of [-1,1]){
+   obj(s*.864,7.56,.294,.136,1.51,.23,L);
+   const curva=new T.Shape();
+   curva.moveTo(s*.35,0);curva.lineTo(s*2.27,0);
+   curva.bezierCurveTo(s*1.55,.2,s*1.09,.95,s*.35,.83);curva.closePath();
+   obj(0,6.46,.49,1,1,1,claro,new T.ExtrudeGeometry(curva,{depth:.33,bevelEnabled:false}));
+   const puntos=[];
+   for(let i=0;i<=36;i++){
+    const t=i/36*2.3*PI,r=.048+i*.0069;
+    puntos.push(new V(s*(1.09+r*Math.cos(t)),6.876+r*Math.sin(t),.848))
+   }
+   puntos.push(new V(s*1.79,6.82,.848),new V(s*2.24,6.53,.848));
+   obj(0,0,0,1,1,1,L,new T.TubeGeometry(new T.CatmullRomCurve3(puntos),42,.055,6));
+   flor(s*1.53,6.671,.85,.117,L)
+  }
+  for(const [z,a,c] of [[.69,1.92,claro],[.812,1.68,L],[.91,1.49,claro],[1,1.27,F]])medalla(0,7.139,z,a,a,c);
+  obj(0,8.09,.68,.49,.19,.34,claro);
+  const esfera=texture(384,384,(c,u,v)=>{
+   c.translate(u/2,v/2);c.fillStyle='#eee9db';c.fillRect(-192,-192,384,384);
+   c.fillStyle='#272628';c.font='bold 29px Georgia';c.textAlign='center';c.textBaseline='middle';
+   for(let i=0;i<60;i++){
+    c.fillRect(-1.6,-184,3.2,i%5?7:15);
+    if(i%5===0)c.fillText(['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i/5],0,-143);
+    c.rotate(PI/30)
+   }
+  });
+  b(p,0,7.139,1.078,1.143,1.143,1,0xffffff,new T.CircleGeometry(.5,48),0,new T.MeshLambertMaterial({map:esfera}));
+  obj(-.087,7.277,1.104,.059,.384,.035,D,cube,.565);
+  obj(.201,7.097,1.108,.456,.036,.033,D,cube,-.205);
+  medalla(0,7.139,1.13,.121,.121,D);
+  for(let j=-1;j<=1;j++)aberturaAlta(j*1.56,1.23,10.82,.12,1.72+j*.086);
+  faja(10.67,claro,.15,.56,.29,5.06);
+  for(const s of [-1,1]){
+   obj(s*2.34,10.59,1.059,.075,.075,1.59,F);
+   bandera(s*2.34,10.61,1.76,2.63)
+  }
+  break}
  case 'rouges':
  case 'turismo':{
   let alto=h-2.59,an=k=='turismo'?11.55:w,cx=(w-an)/2;

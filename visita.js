@@ -47,6 +47,12 @@ function vista(i){
   d=Math.max(8.25,Math.min(17,(an+3)/cam.aspect));
   centro.y=Math.min(5.7,alto*.5,d*.32);
  }
+ if(f.k==='banco'){
+  centro.set(82.8,pie?6.86:7.37,-64.48);
+  dir.set(-.746,0,-.666).normalize();
+  d=pie?16.4:Math.max(28,42/cam.aspect);
+  if(!pie){centro.x+=3;centro.z+=4}
+ }
  if(f===temploSanFrancisco&&!pie){
   centro.x-=6;centro.y=13.3;
   dir.set(.84,0,.543).normalize();
