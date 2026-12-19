@@ -1,5 +1,6 @@
 // Audio procedural de República Zombie. No se carga ninguna pista externa.
 const audioJuego=(()=>{
+ let comp,musica;
  let ctx,master,amb,fx,eco,calle,viento,fuego,panFuego,ruido,activo=false;
  let paso=0,izq=1,crujido=0,voz=0,campana=0,latido=0;
  const azar=Math.random,control=id=>document.getElementById(id);
@@ -24,6 +25,7 @@ const audioJuego=(()=>{
   control('sinAudio').hidden=!opciones.silencio&&opciones.volumen>0;
   if(ctx){
    nivel(master,activo&&!opciones.silencio?opciones.volumen/100:0);
+   if(musica)nivel(musica,opciones.silencio?0:opciones.volumen/100);
    nivel(amb,opciones.ambiente/100)
   }
   try{localStorage.setItem('astra.audio',JSON.stringify(opciones))}catch{}
@@ -54,7 +56,8 @@ const audioJuego=(()=>{
  }
  function iniciar(){
   ctx=new AudioContext();
-  const comp=ctx.createDynamicsCompressor();
+  for(const pcm of risasPayasos)clipsRisa.push(cargarRisa(pcm));
+  comp=ctx.createDynamicsCompressor();
   comp.threshold.value=-12;comp.knee.value=9;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.16;
   comp.connect(ctx.destination);master=ganancia(comp,0);
   fx=ganancia(master,1);amb=ganancia(master,0);
@@ -82,7 +85,31 @@ const audioJuego=(()=>{
   panFuego=stereo(amb,0);fuego=ganancia(panFuego,0);
   fondo(fuego,970,.61,.47);fondo(fuego,3400,.137,1.64)
  }
+ // Canal independiente para que la pausa del combate no silencie la fanfarria.
+ function victoria(){
+  if(!ctx||musica)return;
+  musica=ganancia(comp,opciones.silencio?0:opciones.volumen/100);
+  const pulso=.42;
+  const hz=n=>440*2**((n-69)/12);
+  function nota(n,inicio,largo,vol,tipo,pos){
+   const f=hz(n);
+   emitir(tipo,f,f,largo*pulso,vol,pos,inicio*pulso,.025,musica)
+  }
+  // Cuatro compases en re mayor con bajo, acordes y melodía doblada a la octava.
+  const acordes=[[50,57,62,66],[43,55,59,62],[45,52,61,64],[38,57,62,66]];
+  acordes.forEach(([bajo,...acorde],i)=>{
+   const t=i*4;
+   nota(bajo,t,6,.24,'sine',0);
+   acorde.forEach((n,j)=>nota(n,t+j*.1,7,.09,'triangle',(j-1)*.45));
+   emitir('sine',145,48,.52,.21,0,t*pulso,.01,musica)
+  });
+  for(const [t,n,d] of [[0,69,1],[.75,74,1],[1.5,78,1],[2,81,3],[4,83,2],[5.5,81,1],[6,79,3],[8,76,1],[9,78,1],[10,79,1],[11,81,1],[12,86,7]]){
+   nota(n,t,d*1.55,.17,'triangle',0);
+   nota(n+12,t,d,.045,'sine',.2)
+  }
+ }
  function play(){
+  if(musica){musica.disconnect();musica=null}
   if(!ctx){
    if(!window.AudioContext)return;
    try{iniciar()}catch(e){ctx=null;console.warn('Audio no disponible',e);return}
@@ -103,7 +130,7 @@ const audioJuego=(()=>{
  }
  // Envolventes programadas en el reloj de audio y variaciones independientes de la simulación.
  function emitir(tipo,f,fin,dur,v,pos=0,ret=0,ataque=.003,bus=fx,q=.8){
-  if(!activo||!bus||v<.0001)return;
+  if(!bus||(!activo&&bus!==musica)||v<.0001)return;
   const t=ctx.currentTime+ret,esRuido=tipo==='ruido';
   const s=esRuido?fuente():ctx.createOscillator();
   let nodo=s;
@@ -165,55 +192,43 @@ const audioJuego=(()=>{
   emitir('ruido',2960,1450,.13,.3,.27);
   emitir('sine',802,845,.19,.085,.22);emitir('sine',1260,1280,.25,.06,.17,.06)
  }
- const risas=[
-  {tono:242,boca:1.12,pulsos:[.22,.19,.32,.37],duraciones:[.15,.13,.19,.29]},
-  {tono:173,boca:.95,pulsos:[.19,.18,.32,.18,.41,.48],duraciones:[.13,.12,.23,.12,.31,.40]},
-  {tono:125,boca:.83,pulsos:[.33,.28,.52,.23,.25,.47,.76],duraciones:[.24,.19,.38,.15,.19,.35,.67]}
- ];
+ const clipsRisa=[];
+ function cargarRisa(pcm){
+  // PCM mono de 24 kHz. Disponible desde el primer cuadro de la partida.
+  const datos=atob(pcm);
+  const clip=ctx.createBuffer(1,datos.length/2,24000);
+  const muestras=clip.getChannelData(0);
+  for(let i=0;i<muestras.length;i++){
+   const valor=datos.charCodeAt(2*i) | (datos.charCodeAt(2*i+1)<<8);
+   muestras[i]=(valor>=32768?valor-65536:valor)/32768
+  }
+  return clip
+ }
  function cortarRisa(){
   if(!risaEnCurso)return;
-  risaEnCurso.disconnect();risaEnCurso=null
+  risaEnCurso.stop();risaEnCurso=null
  }
  function risaPayaso(numero){
   cortarRisa();
   if(!activo||!ctx||opciones.silencio||opciones.volumen<=0)return;
-  const {tono,boca,pulsos,duraciones}=risas[numero-1];
-  const salida=ganancia(fx,1),vocal=ganancia(salida,0),aire=ganancia(salida,0);
-  risaEnCurso=salida;
-  // Una exhalación breve seguida de una «a» con tres resonancias vocales.
-  const garganta=ctx.createOscillator(),soplo=fuente();
-  garganta.type='sawtooth';
-  for(const [hz,q,volumen] of [[730,4,1.5],[1160,5,1.1],[2480,8,.52]]){
-   garganta.connect(filtro(hz*boca,q)).connect(ganancia(vocal,volumen))
+  const risa=ctx.createBufferSource();
+  risa.buffer=clipsRisa[numero-1];
+  risa.playbackRate.value=[1.03,.98,.96][numero-1];
+  risa.connect(ganancia(fx,.69));
+  risa.onended=()=>{if(risaEnCurso===risa)risaEnCurso=null};
+  risaEnCurso=risa;
+  voz=risa.buffer.duration/risa.playbackRate.value-.4;
+  risa.start()
+ }
+ function aperturaPortal(){
+  // Barrido ascendente seguido por un acorde que sobresale del último disparo.
+  emitir('ruido',180,3400,1.45,.38,0,.08,.48);
+  emitir('sine',65,196,1.3,.24,0,.1,.28);
+  for(const [i,f] of [392,494,587.33,784].entries()){
+   const inicio=.38+i*.14;
+   emitir('sine',f*.98,f,2.4,.13,i%2?.26:-.26,inicio,.045);
+   emitir('sine',2*f,2*f,1.6,.035,0,inicio+.24,.06)
   }
-  soplo.connect(filtro(1730*boca,1.1)).connect(aire);
-  let sombra;
-  if(numero>1){
-   sombra=ctx.createOscillator();sombra.type='triangle';
-   sombra.connect(ganancia(vocal,numero===3?.36:.13))
-  }
-  let t=ctx.currentTime;
-  garganta.start(t);soplo.start(t,azar()*3);if(sombra)sombra.start(t);
-  for(const [i,intervalo] of pulsos.entries()){
-   const dur=duraciones[i],base=tono*(.94+azar()*.12)*(1-i*.035);
-   const fin=t+dur,caida=i===pulsos.length-1?.59:.76;
-   for(const [fuenteVoz,ratio] of [[garganta,1],[sombra,.495]]){
-    if(!fuenteVoz)continue;
-    const f=fuenteVoz.frequency;
-    f.setValueAtTime(base*.83*ratio,t);
-    f.exponentialRampToValueAtTime(base*1.12*ratio,t+.05);
-    f.exponentialRampToValueAtTime(base*caida*ratio,fin)
-   }
-   aire.gain.setValueAtTime(0,t);
-   aire.gain.linearRampToValueAtTime(.19,t+.016);
-   aire.gain.exponentialRampToValueAtTime(.001,t+dur*.73);
-   vocal.gain.setValueAtTime(0,t+.016);
-   vocal.gain.linearRampToValueAtTime(.70,t+.05);
-   vocal.gain.exponentialRampToValueAtTime(.001,fin);
-   t+=intervalo
-  }
-  garganta.onended=()=>{salida.disconnect();if(risaEnCurso===salida)risaEnCurso=null};
-  garganta.stop(t);soplo.stop(t);if(sombra)sombra.stop(t)
  }
  function oleada(numero=1){
   paso=0;voz=.6;campana=3+azar()*6;
@@ -270,5 +285,5 @@ const audioJuego=(()=>{
    latido=.62+health*.006;for(let t of [0,.16])emitir('sine',78,43,.24,.155,0,t,.015)
   }
  }
- return {play,pausa,disparo,mejora,teletransporte,impacto,recarga,listo,oleada,herida,entorno,frase}
+ return {play,pausa,victoria,disparo,mejora,teletransporte,impacto,recarga,listo,aperturaPortal,oleada,herida,entorno,frase}
 })();

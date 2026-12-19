@@ -79,13 +79,18 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 #hud{--lado-mapa:clamp(96px,min(14vw,24vh),154px)}
 #avisoPortal{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:max-content;max-width:58vw;padding:7px 13px;border:1px solid #65ffffa6;border-radius:5px;background:#091b29ed;color:#94ffff;font:700 clamp(12px,1.2vw,16px)/1.3 "Segoe UI",sans-serif;text-align:center}
 #avisoPortal:empty{display:none}
-#cartelOleada{
+#cartelOleada,#cartelSalida{
  position:absolute;bottom:56%;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;
  padding:clamp(8px,1.6vh,15px) clamp(14px,2.4vw,26px);pointer-events:none;text-shadow:none;color:#f2ead7;
  background:repeating-linear-gradient(173deg,transparent 0 9px,#d2bcab08 10px,transparent 11px 23px),linear-gradient(110deg,#37191a,#171516 42%,#201b1a);
  border-left:4px solid #dc513b;border-bottom:1px solid #796056;
  clip-path:polygon(0 5px,68% 0,69% 2px,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)
 }
+#cartelSalida{
+ box-sizing:border-box;border-color:#63ebff;background:linear-gradient(115deg,#073348,#101921 80%);
+ text-align:center;font:600 clamp(15px,2.4vh,22px)/1.35 system-ui,sans-serif
+}
+#cartelSalida strong{display:block;color:#81f6ff;letter-spacing:.06em;font: bold clamp(23px,4.5vh,42px)/1.25 Impact,sans-serif}
 .cabeceraOleada{display:flex;align-items:center;gap:12px}
 .cabeceraOleada::before{content:"";width:24px;height:clamp(22px,3.6vh,34px);transform:skew(-15deg) rotate(7deg);background:repeating-linear-gradient(90deg,#e4543d 0 4px,transparent 4px 8px);clip-path:polygon(0 25%,100% 0,87% 72%,0 100%)}
 .cabeceraOleada::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#966055,transparent)}
@@ -96,7 +101,7 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 #grupoOleada .payasosOleada{padding-left:12px;border-left:1px solid #796056;color:var(--tinta-payaso,#ff9a88)}
 #cartelOleada[data-oleada="2"]{--tinta-payaso:#a5d9ff}
 #cartelOleada[data-oleada="3"]{--tinta-payaso:#d2c6df}
-@media(prefers-reduced-motion:no-preference){#cartelOleada{animation:entradaOleada .22s ease-out both}}
+@media(prefers-reduced-motion:no-preference){#cartelOleada,#cartelSalida{animation:entradaOleada .22s ease-out both}}
 @keyframes entradaOleada{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 @media(forced-colors:active){#numeroOleada{-webkit-text-fill-color:CanvasText}}
 #destelloPortal{position:absolute;inset:0;opacity:0;text-align:center;padding-top:27vh;font-size:16px;color:#edffff;text-shadow:0 1px 5px #00232e,0 0 14px #00496d;background:radial-gradient(ellipse,transparent 28%,#0089c63b 60%,#78ffffb0 95%)}
@@ -105,6 +110,11 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 #minimapa::after{content:"N";position:absolute;top:3px;right:4px;padding:1px 3px;background:#182020d9;color:#f5eedc;font:bold 10px Consolas,monospace}
 #mission{top:calc(4% + var(--lado-mapa) + 5px)}
 #milanesas{display:block;margin-top:5px;color:#f7ca87;text-align:right;letter-spacing:.06em}
+#menu.victoria{background:linear-gradient(100deg,#041319fa,#061922df 42%,#03101955)}
+.victoria #title{font-size:min(9.2vh,8vw);line-height:1.1;color:#ffe0a3;margin:2vh 0}
+.victoria #movil,.victoria #credito{display:none}
+#resultado:not([hidden]){display:flex;flex-wrap:wrap;gap:2vh 4vw;width:fit-content;margin:2vh 0 3vh;padding:1.6vh 2vw;background:#071820e6;border-left:4px solid #75eeff;color:#b7e6ed;font-size:clamp(12px,2vh,17px)}
+#resultado b{display:block;color:#fff5dc;font:700 clamp(23px,5vh,48px)/1.2 monospace}
 </style><body>
 <section id="load" aria-label="Carga de la plaza">
  <div class="carga-lugar">San Miguel de Tucumán</div>
@@ -114,6 +124,10 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 <div id="hud" hidden><div id="sinAudio" class="mono" hidden>Sin audio · M</div><div id="mapaCerca" hidden></div><div id="blood"></div>
 <div id="destelloPortal" class="mono" role="status"></div>
 <div id="avisoPortal" role="status"></div>
+<div id="cartelSalida" role="status" aria-atomic="true" hidden>
+ <strong>PORTAL ABIERTO</strong>
+ Cruzá el portal en el patio del fondo de la Casa Histórica.
+</div>
 <div id="cartelOleada" role="status" aria-atomic="true" hidden>
  <div class="cabeceraOleada"><strong id="numeroOleada"></strong></div>
  <div id="grupoOleada"><span><b id="cantidadComunes"></b> zombies comunes</span> <span class="payasosOleada"><b id="cantidadPayasos"></b> <span id="tipoPayasos"></span></span></div>
@@ -142,6 +156,10 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 <h1 id="title">República <em>Zombie</em><span> - Con lechuga, tomate y mucho picante</span></h1>
 <div class="mono">PLAZA INDEPENDENCIA</div>
 <p id="desc">Sobreviví a tres oleadas de infectados y escapá por Congreso hasta la Casa Histórica.</p>
+<div id="resultado" role="status" hidden>
+ <div>Zombies eliminados<b id="bajasFinales"></b></div>
+ <div>Tiempo total<b id="tiempoFinal"></b></div>
+</div>
 <div id="movil"><b>Próximamente</b> estará la versión móvil para todos los changos desesperados.</div>
 <div id="credito">Juego realizado por <b>José Marin de la Fuente</b><br><a href="https://www.marindelafuente.com.ar/" target="_blank" rel="noopener noreferrer">www.marindelafuente.com.ar</a></div>
 <div class="row"><button id="play">JUGAR &nbsp; ⟶</button><button id="keys">Controles</button><button id="tour">Ver fachadas</button></div>
@@ -153,7 +171,7 @@ footer{border-top:1px solid #fff3;padding-top:2.5vh;color:#c3bfb6;font-size:11px
 <div id="visita" hidden><div id="pines"></div><div id="cotas"></div>
 <section><b id="via" class="mono"></b><button id="medir" aria-pressed="true">Medidas</button><button id="pie" aria-pressed="false">A pie</button><a id="street" target="_blank" rel="noopener noreferrer" title="Abrir panorama de referencia en Google Maps">Google Street View ↗</a><button id="volver">Volver al menú</button></section>
 <div><section><button id="prev" aria-label="Anterior">←</button><select id="elegir" aria-label="Elegir fachada"></select><button id="next" aria-label="Siguiente">→</button><span class="mono" id="pos"></span></section><div id="detalle" style="margin-top:12px"></div><small>Catastro de Tucumán · Alturas estimadas · Las imágenes de Street View son de distintas fechas</small></div></div>
-<template id="scriptsJuego"><script src="three.min.js"></script><script src="plano.js"></script><script src="frentes.js"></script><script src="arquitectura.js"></script><script src="barrioSur.js"></script><script src="voces.js"></script><script src="sonido.js"></script><script src="equipamiento.js"></script><script src="juego.js"></script><script src="mapas.js"></script><script src="visita.js"></script></template>
+<template id="scriptsJuego"><script src="three.min.js"></script><script src="plano.js"></script><script src="frentes.js"></script><script src="arquitectura.js"></script><script src="barrioSur.js"></script><script src="voces.js"></script><script src="risas.js"></script><script src="sonido.js"></script><script src="equipamiento.js"></script><script src="juego.js"></script><script src="mapas.js"></script><script src="visita.js"></script></template>
 <script>
 async function cargarPlaza(){
  const plantilla=document.getElementById('scriptsJuego');

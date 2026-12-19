@@ -155,6 +155,70 @@ barricadaBaja(78.7,377,false);
 sign(root,75.5,4.1,81,7.7,1.18,'CONGRESO   ↑', '#164743').rotation.y=PI;
 for(let x of [71.5,79.5])b(root,x,2,81,.14,4.3,.14,iron)
 let flames=[];
+// Unidades de emergencias estacionadas. El frente apunta al eje X negativo.
+function ambulancias(){
+ const blanco=0xf4f5f3,goma=0x181b20,vidrio=0x22384a,franja=0xf34c0b,metal=0xb4bdc2;
+ const plano=new T.PlaneGeometry();
+ const rotulo=new T.MeshLambertMaterial({map:texture(1024,384,c=>{
+  c.fillStyle='#f4f5f3';c.fillRect(0,0,1024,384);
+  c.fillStyle='#15202b';c.textAlign='center';
+  c.font='bold 54px Arial';c.fillText('ECO 8',250,57);
+  c.font='bold 62px Arial';c.fillText('AMBULANCIA',272,367);
+  c.save();c.translate(260,187);c.fillStyle='#194caa';
+  for(let i=0;i<3;i++){c.fillRect(-34,-111,68,222);c.rotate(PI/3)}
+  c.restore();c.fillStyle='white';c.fillRect(256,110,8,154);
+  c.beginPath();
+  for(let y=0;y<124;y++)c.lineTo(260+19*Math.sin(y*.11),119+y);
+  c.strokeStyle='white';c.lineWidth=7;c.stroke();
+  c.strokeStyle=c.fillStyle='#bf1423';c.lineWidth=14;c.beginPath();
+  c.ellipse(745,194,190,125,0,0,PI*2);c.stroke();
+  c.font='900 164px Arial';c.fillText('107',745,251)
+ })});
+ const siprosa=new T.MeshLambertMaterial({map:texture(512,96,c=>{
+  c.fillStyle='#f4f5f3';c.fillRect(0,0,512,96);
+  c.fillStyle='#182233';c.font='bold 74px Arial';c.textAlign='center';c.fillText('SIPROSA',256,76)
+ })});
+ function perfil(puntos,ancho){
+  const forma=new T.Shape(puntos.map(([x,y])=>new T.Vector2(x,y)));
+  return new T.ExtrudeGeometry(forma,{depth:ancho,bevelEnabled:false}).translate(0,0,-ancho/2)
+ }
+ const carroceria=perfil([[-3,.47],[3,.47],[3,2.66],[2.87,2.8],[-1.35,2.8],[-1.59,2.66],[-2.34,1.58],[-2.94,1.37],[-3,1.18]],2);
+ const ventana=perfil([[-2.19,1.59],[-1.49,2.58],[-.74,2.58],[-.74,1.59]],2.018);
+ for(const [x,z,a] of [[80.5,346.75,-1.22],[-55,73,.43]]){
+  const p=group(root,x,0,z,a);
+  // Dividir la colisión para seguir el ángulo sin bloquear las esquinas libres.
+  const u=Math.cos(a),v=Math.sin(a);
+  for(let j=-2.5;j<=2.5;j++)block(x+j*u,z-j*v,Math.abs(u)+2*Math.abs(v),Math.abs(v)+2*Math.abs(u));
+  b(p,0,.035,0,6.6,.018,2.5,0x302d2b,round);
+  b(p,0,0,0,1,1,1,blanco,carroceria);
+  b(p,0,0,0,1,1,1,vidrio,ventana);
+  b(p,-1.972,2.105,0,.055,1.22,1.87,vidrio,cube,-.607);
+  b(p,-1.18,2.86,0,.34,.12,1.79,goma);
+  b(p,-1.18,2.98,0,.3,.14,1.74,0x148e83);
+  b(p,0,.65,0,6.16,.32,2.06,goma);
+  b(p,-3.025,1.04,0,.09,.49,1.12,goma);
+  for(let j=0;j<3;j++)b(p,-3.08,.91+j*.12,0,.025,.028,1.03,metal);
+  b(p,3.015,1.36,0,.04,.2,2,franja);
+  b(p,3.03,1.71,0,.025,1.92,.026,goma);
+  for(const lado of [-1,1]){
+   b(p,.02,1.36,lado*1.008,5.77,.19,.02,franja);
+   b(p,1.17,2.1,lado*1.017,3.32,1.245,1,blanco,plano,0,rotulo).rotation.y=lado>0?0:PI;
+   b(p,-1.18,1.03,lado*1.017,.92,.173,1,blanco,plano,0,siprosa).rotation.y=lado>0?0:PI;
+   b(p,-.62,1.73,lado*1.012,.025,1.84,.02,metal);
+   b(p,-.87,1.5,lado*1.04,.23,.05,.06,goma);
+   b(p,-2.02,1.7,lado*1.13,.08,.07,.29,goma);
+   b(p,-2.02,1.87,lado*1.23,.16,.35,.17,goma);
+   b(p,-3.02,1.1,lado*.78,.1,.285,.39,0xe1eced);
+   b(p,3.04,1.16,lado*.9,.09,.65,.15,0xbc2024);
+   b(p,3.035,2.03,lado*.46,.05,.78,.78,vidrio);
+   for(const eje of [-2.02,2.02]){
+    for(const [r,d,w,c] of [[.98,1.04,.035,goma],[.9,1,.29,goma],[.57,1.15,.03,metal],[.29,1.17,.035,iron]])
+     b(p,eje,.455,lado*d,r,w,r,c,round).rotation.x=PI/2
+   }
+  }
+ }
+}
+ambulancias();
 function car(x,z,a,fire){
  let p=group(root,x,0,z,a);block(x,z,Math.abs(Math.cos(a))*2.5+2.5,Math.abs(Math.sin(a))*2.5+2.5);
  shadow(x,z,4,3);b(p,0,.84,0,4.8,.85,2.17,0x513329);b(p,.15,1.46,0,2.83,.81,1.94,dark);b(p,.15,1.94,0,2.78,.17,2,iron);
@@ -429,6 +493,25 @@ for(const {x,z,nx,nz} of extremosPortal){
  marca.setAttribute('stroke','#65ffff');marca.setAttribute('stroke-width',2.5);
  $('jugadorMapa').before(marca)
 }
+// La salida no forma parte de la red de teletransporte.
+const salidaFinal=modeloPortal.clone();
+salidaFinal.position.set(casaHistorica.mastil+5,0,casaHistorica.eje);
+salidaFinal.rotation.y=PI/2;
+scene.add(salidaFinal);
+let tiempoAvisoSalida=0;
+function activarSalida(activa){
+ tiempoAvisoSalida=activa?6:0;
+ $('cartelSalida').hidden=!activa;
+ if(activa){
+  $('cartelOleada').hidden=true;
+  audioJuego.aperturaPortal()
+ }
+ salidaFinal.userData.abierta=activa;
+ salidaFinal.traverse(o=>{
+  if(o.material?.isShaderMaterial||o.material?.isMeshBasicMaterial)o.visible=activa
+ })
+}
+activarSalida(false);
 const avisoPortal=$('avisoPortal');
 let portalDeLlegada=null;
 function destinoPortal(indice,sentido){
@@ -1174,7 +1257,15 @@ function primeraOleada(p,comunes,tipo){
  if(i===0){x=-18.3;z=-61}zombie(x,z,i%4)
  }
 }
+let tiempoJugado=0,inicioTramo=0;
+function formatoTiempo(ms){
+ const segundos=Math.floor(ms/1000);
+ return [Math.floor(segundos/3600),Math.floor(segundos/60)%60,segundos%60]
+  .map(n=>String(n).padStart(2,'0')).join(':')
+}
 function start(){
+ tiempoJugado=0;
+ activarSalida(false);
  alturaPies=velocidadVertical=step=0;apoyado=true;
  portalDeLlegada=null;
  avisoPortal.textContent='';
@@ -1185,16 +1276,26 @@ function start(){
  distribuirMilanesas(cam.position);spawn();poblarTematica();poblarCasa()
 }
 function menu(state){
+ if(mode==='run')tiempoJugado+=performance.now()-inicioTramo;
+ const victoria=state==='won';
+ $('menu').classList.toggle('victoria',victoria);
+ $('resultado').hidden=!victoria;
+ if(victoria){
+  $('bajasFinales').textContent=kills;
+  $('tiempoFinal').textContent=formatoTiempo(tiempoJugado)
+ }
  portales.visible=false;
  mapas.cerrar();audioJuego.pausa();limpiarEfectos();
+ if(victoria)audioJuego.victoria();
  mode=state;firing=false;keys={};$('menu').hidden=false;$('hud').hidden=true;tool.visible=false;
- $('title').innerHTML=state=='pause'?'EN<br><em>PAUSA</em>':state=='won'?'ZONA<br><em>SEGURA</em>':'CAÍSTE<br><em>EN LA PLAZA</em>';
- $('desc').textContent=state=='pause'?'La partida está en pausa.':(state=='won'?'Llegaste a la Casa Histórica. ':'Los infectados te alcanzaron. ')+kills+' bajas · Oleada '+wave;
+ $('title').innerHTML=state=='pause'?'EN<br><em>PAUSA</em>':victoria?'¡FELICITACIONES!':'CAÍSTE<br><em>EN LA PLAZA</em>';
+ $('desc').textContent=state=='pause'?'La partida está en pausa.':victoria?'Superaste las tres oleadas y escapaste por el portal de la Casa Histórica.':'Los infectados te alcanzaron. '+kills+' bajas · Oleada '+wave;
  $('play').textContent=state=='pause'?'CONTINUAR →':'VOLVER A JUGAR →';if(document.pointerLockElement)document.exitPointerLock()
 }
 $('keys').onclick=()=>$('help').hidden=false;$('closeHelp').onclick=()=>$('help').hidden=true;
 $('play').onclick=()=>{
  $('help').hidden=true;audioJuego.play();if(mode!='pause')start();
+ inicioTramo=performance.now();
  mode='run';$('hud').hidden=false;$('menu').hidden=true;tool.visible=true;
  portales.visible=true;
  renderer.domElement.requestPointerLock?.()?.catch(()=>{})
@@ -1253,7 +1354,7 @@ function daniarZombie(zombi,danio,critico){
   }
  }
  mobs.splice(mobs.indexOf(zombi),1);
- if(!zombi.deTematica&&wave<3&&!mobs.some(m=>!m.deTematica)){
+ if(!zombi.deTematica&&wave<oleadas.length&&!mobs.some(m=>!m.deTematica)){
   delay=3;health=Math.min(100,health+22)
  }
 }
@@ -1344,6 +1445,7 @@ function perseguir(m,p,distancia,dt,grupo=mobs){
  }
 }
 function update(dt){
+ if(tiempoAvisoSalida>0&&(tiempoAvisoSalida-=dt)<=0)$('cartelSalida').hidden=true;
  if(tiempoCartelOleada>0){
   tiempoCartelOleada-=dt;
   if(tiempoCartelOleada<=0)$('cartelOleada').hidden=true
@@ -1395,12 +1497,13 @@ function update(dt){
  m.cd-=dt;m.p.rotation.y=Math.atan2(p.x-u.x,p.z-u.z);animateMob(m,clock*6*m.tipo.velocidad+m.n,d>1.45?1:0)
  }
  if(health<=0)return menu('lost');
- let done=wave===3&&!mobs.some(m=>!m.deTematica);
+ const done=wave===oleadas.length&&!mobs.some(m=>!m.deTematica);
  if(done){
+  if(!salidaFinal.userData.abierta)activarSalida(true);
   goal=new V(76,0,casa.eje);
   if(p.z<78&&(p.z<70||p.x<72))goal.z=75;
-  else if(enCasa||Math.abs(p.z-casa.eje)<.8)goal.x=casa.mastil;
-  if(enCasa&&Math.hypot(p.x-casa.mastil,p.z-casa.eje)<3)return menu('won')
+  else if(enCasa||Math.abs(p.z-casa.eje)<.8)goal.x=salidaFinal.position.x;
+  if(enCasa&&enUmbral(p.x-salidaFinal.position.x,p.z-casa.eje)&&!enUmbral(px-salidaFinal.position.x,pz-casa.eje))return menu('won')
  }
  $('arrow').hidden=!goal;if(goal)$('arrow').style.transform='translate(-50%,-50%) rotate('+(Math.atan2(goal.x-p.x,p.z-goal.z)+yaw)+'rad)';
  $('hp').textContent=health;$('bar').style.width=health+'%';$('blood').style.opacity=ouch*1.8;$('aim').textContent=hit>0?'×':'+';$('aim').style.color=hit>0?'coral':'white';
@@ -1415,9 +1518,9 @@ function update(dt){
   else if(p.x<10)zona+=' · PATIO DE HOMENAJES'
  }
  $('top').innerHTML='<i>◆</i> '+zona+'<br><br>OLEADA 0'+wave+' / 03';
- $('mission').textContent=done?(enCasa?'Llegá al mástil del tercer patio':'Entrá a la Casa Histórica'):mobs.length+' infectados  ·  '+kills+' bajas';
- const destino=enCasa?'Mástil del tercer patio':'Casa Histórica';
- const distancia=Math.hypot((enCasa?casa.mastil:casa.frente)-p.x,casa.eje-p.z);
+ $('mission').textContent=done?(enCasa?'Cruzá el portal del tercer patio':'Portal abierto · Casa Histórica'):mobs.length+' infectados  ·  '+kills+' bajas';
+ const destino=enCasa?'Portal de salida':'Casa Histórica';
+ const distancia=Math.hypot((enCasa?salidaFinal.position.x:casa.frente)-p.x,casa.eje-p.z);
  $('msg').textContent=reload?'Recargando…':delay>0?'Oleada superada  ·  +22 de salud':done?(p.z<70?'Buscá la salida por Congreso':destino+'  ·  '+Math.round(distancia)+' m'):'';
  $('ammo').innerHTML='<small>'+armaActual.nombre.toLocaleUpperCase('es-AR')+' &nbsp;</small> <strong>'+energy+'</strong> / '+armaActual.carga
 }
