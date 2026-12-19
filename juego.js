@@ -55,11 +55,7 @@ function ground(x,z,w,d,y,col,tile){
  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/8,d/8);t.anisotropy=4;
  let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:t}));o.receiveShadow=true;o.rotation.x=-PI/2;o.position.set(x,y,z);scene.add(o)
 }
-ground(0,95,520,580,-.07,'#514d49');ground(0,0,119,119,0,'#898071',true);ground(77,149,21,144,0,'#b89880',true);ground(79,273,19,74,0,'#b89880',true);
-for(let path of plano)for(let i=1;i<path.length;i++){
- let [x,z]=path[i-1],[u,v]=path[i];if(Math.max(Math.abs(x-12),Math.abs(z),Math.abs(u-12),Math.abs(v))>59)continue;
- let l=Math.hypot(u-x,v-z);b(root,(x+u)/2-12,-.035,(z+v)/2,4,.08,l+1,0xa09786).rotation.y=Math.atan2(u-x,v-z)
-}
+ground(0,95,520,580,-.07,'#514d49');ground(77,149,21,144,0,'#b89880',true);ground(79,273,19,74,0,'#b89880',true);
 function column(p,x,y,z,h,w=.8){
  b(p,x,y+h/2,z,w,h,w,cream,round);
  for(let j of [0,.3,h-.35,h])b(p,x,y+j,z,w*1.42,.24,w*1.42,cream)
@@ -90,16 +86,8 @@ for(let i=0;i<34;i++)for(let s of [-1,1])b(root,76+s*3.15,.013,85+i*4,1.13,.012,
 for(let [x,z,lab,a] of [[-49,-75,'SAN MARTÍN',0],[75,-29,'LAPRIDA',-PI/2],[-76,36,'25 DE MAYO',PI/2],[26,76,'24 DE SEPTIEMBRE',PI],[74,218,'CRISÓSTOMO ÁLVAREZ',PI]]){
  let q=group(root,x,0,z,a);b(q,0,1.54,0,.11,3.12,.11,iron,round);sign(q,0,3.09,.1,3.15,.59,lab,'#16404a')
 }
-// Monumento a la Libertad
-for(let i=0;i<6;i++)b(root,0,.16+i*.3,0,5-i*.55,.32,5-i*.55,cream);
-b(root,0,3.4,0,2,4,2,cream);b(root,0,5.5,0,2.6,.4,2.6,cream);
-b(root,0,6.9,0,1.85,2.5,1.65,0xf6ede0,cone);b(root,0,8.3,0,1.17,1.53,1,cream,ball);
-b(root,0,9.3,0,.68,.88,.75,cream,ball);b(root,-.83,9,0,.42,2.55,.45,cream,round,.45);b(root,.8,8,0,.42,1.45,.4,cream,round,.55);block(0,0,5,5);
+const plazaIndependencia=construirPlaza();
 function shadow(x,z,w,d){b(root,x,.024,z,w,.013,d,0x423931,round)}
-for(let s of [-1,1]){
- let z=s*32; b(root,0,.25,z,14,.55,14,stone,round);b(root,0,.55,z,13.2,.1,13.2,0x475452,round);
- b(root,0,1,z,1.25,2,1.25,stone,round);b(root,0,2,z,4,.3,4,cream,round);block(0,z,11,11)
-}
 function lamp(x,z){block(x,z,.25,.25);
  b(root,x,2.4,z,.15,4.8,.15,iron,round);b(root,x,.5,z,.45,1,.45,iron,cone);
  b(root,x,4.7,z,.85,.13,.85,dark);b(root,x,5.2,z,.55,1,.55,0xffce78,round,0,bright);b(root,x,5.8,z,1,.44,1,iron,cone)
@@ -114,17 +102,7 @@ function tree(x,z,palm){
  }}
 for(let s of [-1,1])for(let t of [-1,1]){
  for(let i of [10,28,45,58]){lamp(i*s,58*t);if(i<58)lamp(58*s,i*t)}
- for(let [x,z] of [[13,5],[6,14],[20,8],[26,15],[16,29],[15,38],[31,42],[38,29],[45,13],[49,22],[25,50],[7,50],[49,36],[45,6]])if(!((x==31||x==25||x==16||x==49||x==38)&&z>=29&&t==1&&s==1))tree(x*s,z*t,x==13||x==6||x==45||x==16);
- for(let i=0;i<95;i++){
- let x=rand()*51,z=rand()*50;if(Math.min(x,z)<4||Math.abs(x-z)<4||Math.abs(Math.hypot(x,z)-31)<4)continue;
- b(root,x*s,.06,z*t,3+rand()*4,.3,3,0x605d34,ball);
- for(let j=0;j<6;j++)b(root,x*s+rand()*2,.3,z*t+rand(),.13,.68,.18,0x776638,cone,rand()-.5)
- }
- for(let i of [9,22,37,48]){
- let p=group(root,i*s,0,54*t,t==1?PI:0);for(let j=0;j<4;j++)b(p,0,.55+j*.16,-.32,3,.13,.1,0x593728);
- b(p,0,.51,0,3,.16,.8,0x714834);for(let k of [-1,1])b(p,k,.29,0,.12,.59,.64,iron);
- block(i*s,54*t,3,.8)
- }}
+}
 for(let i of [96,132,167,201,248,271,302])lamp(i>240?83:79.34,i);
 for(let i of [104,144,199,244,273]){let x=i>220?74:73.67;b(root,x,.43,i,.98,.86,.98,0x924932,round);b(root,x,1.08,i,1.63,1.12,1.47,0x374329,ball);block(x,i,1,1)}
 
@@ -359,7 +337,10 @@ bicicletaAchilata(-31.4,-61.5);
 
 for(let i=0;i<2200;i++){
  let x=rand()*154-77,z=rand()*154-77;
- b(root,x,.046,z,rand()*.47,.02,rand()*.32,[0x563c2b,0xc3a887,0x2a2726][i%3]).rotation.y=rand()*6
+ const ancho=rand()*.47,largo=rand()*.32,giro=rand()*6;
+ if(Math.max(Math.abs(x),Math.abs(z))<59){
+  if(i%4===0)b(root,x,.016,z,.16,.013,.077,i%3?0x87552c:0x9a7527,ball).rotation.y=giro
+ }else b(root,x,.046,z,ancho,.02,largo,[0x563c2b,0xc3a887,0x2a2726][i%3]).rotation.y=giro
 }
 // Volúmenes de fondo fuera del perímetro
 for(let [x,z,a,width,alto] of [[-104,83,PI,45,30],[105,-80,0,50,18],[102,221,0,29,18],[51,221,0,34,14],[51,237,PI,35,10],[104,238,PI,33,9]]){
@@ -1063,14 +1044,7 @@ function limite(calle,v,signo){
 }
 // El plano usa X hacia el este y Z hacia el sur, igual que la escena.
 const senderos=[];
-for(const camino of plano){
- for(let i=1;i<camino.length;i++){
-  const [x,z]=camino[i-1],[u,v]=camino[i];
-  if(Math.max(Math.abs(x-12),Math.abs(z),Math.abs(u-12),Math.abs(v))<=59){
-   senderos.push('M'+(x-12)+' '+z+'L'+(u-12)+' '+v)
-  }
- }
-}
+for(const {a,d} of plazaIndependencia.caminos)senderos.push('M'+a.x+' '+a.z+'L'+d.x+' '+d.z);
 $('senderosMapa').setAttribute('d',senderos.join(' '));
 $('fachadasMapa').setAttribute('d',frentes.filter(f=>f.k!=='feria').map(f=>'M'+f.a.join(' ')+'L'+f.b.join(' ')).join(' '));
 for(const [inicio,fin] of canteros){
@@ -1428,6 +1402,7 @@ function paredCercana(limite){
  if(!superficies.length){
   entorno.updateMatrixWorld(true);
   for(const lote of entorno.children){
+   if(lote.material.transparent&&!lote.material.depthWrite)continue;
    const g=lote.geometry;
    if(!g.boundingBox)g.computeBoundingBox();
    for(let i=0;i<lote.count;i++){
@@ -1672,8 +1647,10 @@ function frame(now){
  if((mode=='start'||mode=='run')&&$('visita').hidden){
  if(mode==='run'&&lenta>0){lenta-=dt;dt*=.35}
  clock+=dt;if(mode=='run')update(dt);else for(let m of mobs)animateMob(m,clock*1.55+m.n,0);
- sky.position.copy(cam.position);dust.position.copy(cam.position);dust.position.y-=clock%18;dust.rotation.y=clock*.033;fireFX(clock);
+ sky.position.copy(cam.position);dust.position.copy(cam.position);dust.position.y-=clock%18;dust.rotation.y=clock*.033;fireFX(clock);plazaIndependencia.reloj.value=clock;
  renderer.render(scene,cam)
+ }else if(!$('visita').hidden&&plazaIndependencia.agua.visible){
+  plazaIndependencia.reloj.value+=dt;renderer.render(scene,cam)
  }
  requestAnimationFrame(frame)
 }

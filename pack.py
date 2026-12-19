@@ -1,6 +1,6 @@
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED
-scripts=['three.min.js','plano.js','frentes.js','arquitectura.js','barrioSur.js','voces.js','risas.js','sonido.js','equipamiento.js','juego.js','mapas.js','visita.js']
+scripts=['three.min.js','plano.js','plaza.js','frentes.js','arquitectura.js','barrioSur.js','voces.js','risas.js','sonido.js','equipamiento.js','juego.js','mapas.js','visita.js']
 files=['index.html',*scripts,'LICENSE-three.txt','LEEME.txt','Frentes.csv','pack.py']
 with ZipFile('Republica-Zombie.zip','w',ZIP_DEFLATED) as z:
  for f in files:z.write(f)

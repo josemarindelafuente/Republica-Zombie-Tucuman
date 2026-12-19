@@ -1235,45 +1235,98 @@ function construirCiudad(){
   // Los tres lotes comparten un paseo continuo y accesos desde Congreso.
   break;
  case 'casa':{
-  let cx=.76;
-  for(let s of [-1,1]){
-   let a=w/2-cx*s-1.55,x=cx+s*(1.55+a*.5);
-   pared(4.48,0xfffbf3,.54,0,a,x);faja(.36,0xd6cabc,.74,.13,0,a,x);
-   obj(cx+s*3.37,3.05,-.69,3.65,6.1,2,0xfff9ec);
-   obj(cx+s*1.49,2.08,-.73,.19,4.16,2.07,0x174673);
-   obj(cx+s*1.36,2.04,-1.04,.14,4.05,2.81,0x224880);
-   for(let j=0;j<4;j++)obj(cx+s*1.27,.59+j*.91,-.97,.09,.74,2.35,0x143453)
+  const cx=.76,cal=0xfffcf6,moldura=0xf6f2e9,anil=0x15408a;
+  // Remates de arco rebajado. La cara inferior sigue la curva del dintel.
+  function curva(x,y,z,a,flecha,alto,prof,color){
+   const forma=new T.Shape();
+   forma.moveTo(-a/2,0);forma.quadraticCurveTo(0,2*flecha,a/2,0);
+   forma.lineTo(a/2,alto);forma.quadraticCurveTo(0,alto+2*flecha,-a/2,alto);
+   forma.closePath();
+   obj(x,y,z,1,1,1,color,new T.ExtrudeGeometry(forma,{depth:prof,bevelEnabled:false}))
   }
-  obj(cx,5.21,-.72,3.13,1.78,2.08,0xfff9ec);faja(4.53,C,.25,.27);
-  obj(cx,4.21,-2.78,3.13,.21,6.5,0x654428);
-  for(let i=0;i<7;i++)obj(cx,4.02,-i*.94,3.14,.14,.15,W);
-  for(let s of [-1,1]){
-   obj(cx+s*1.39,1.25,-4.85,.14,2.5,5.3,0xbca88c);
-   obj(cx+s*1.39,3.22,-4.85,.14,1.51,5.3,0xe2ceb0);
-   obj(cx+s*1.33,.38,-4.85,.16,.76,5.3,0x877564)
+  // Fuste continuo con nueve espiras entre el basamento y el collarín.
+  const salomonica=new T.CylinderGeometry(.192,.195,3.22,20,144);
+  const pos=salomonica.attributes.position;
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j),z=pos.getZ(j);
+   const fase=pos.getY(j)/3.22*18*PI+Math.atan2(z,x);
+   const r=1+.19*Math.cos(fase)-.042*Math.cos(fase*2);
+   pos.setXYZ(j,x*r,pos.getY(j),z*r)
   }
-  obj(0,4.78,-1.52,w,.16,3.69,0x844633).rotation.x=.23;
-  for(let i=0;i<145;i++)obj(-w/2+i*.21,4.83,-1.53,.21,3.68,.21,[0x754437,0x934d34,0x844433][i%3],round).rotation.x=1.34;
-  faja(6.14,C,.22,.61,0,10.63,cx);
-  obj(cx,6.51,0,5.91,.94,1,0xfff9ec);faja(7,C,.22,.71,0,6.17,cx);
-  for(let s of [-1,1]){
-   let x=cx+s*4;
-   vano(x,1.05,1.52,2.27,.25,.37,C,0x183868,0);reja(x,1.06,.79,1.51,2.19,F,9);
-   for(let i=0;i<12;i++)obj(x,1.13+i*.18,.77,1.59,.034,.06,F);
-   for(let j of [1.89,2.43]){
-    column(p,cx+j*s,.14,.67,5.54,.41);
-    for(let i=0;i<43;i++){
-     let a=i*.82;obj(cx+j*s+.147*Math.cos(a),.43+i*.117,.67+.147*Math.sin(a),.27,.26,.27,C,ball)
-    }
+  salomonica.computeVertexNormals();
+  for(const s of [-1,1]){
+   const a=w/2-cx*s-1.5,x=cx+s*(1.5+a*.5);
+   pared(4.87,cal,.54,0,a,x);
+   faja(.49,moldura,1,.065,0,a,x);
+   obj(cx+s*3.31,3.05,-.7,3.64,6.1,2,cal);
+   obj(cx+s*1.47,2.04,-.69,.15,4.08,2.11,anil);
+   // Hojas abiertas hacia el zaguán, dejando el eje de paso despejado.
+   const padre=p;
+   p=group(p,cx+1.405*s,0,.21,s*.128);
+   obj(0,2.02,-.7,.13,4.02,1.43,anil);
+   for(let j=0;j<5;j++){
+    obj(-s*.072,.46+j*.777,-.7,.041,.61,1.19,0x10306b);
+    obj(-s*.101,.46+j*.777,-.7,.023,.49,1.06,0x204d99)
    }
-   for(let i of [0,.28])obj(cx+s*.89,5.81+i,.74,2.1,.19,.31,C,cube,-s*.52);
-   obj(cx+s*6.32,3.51,.83,.047,3.17,.06,F,cube,-s*.39);
-   bandera(cx+s*6.94,4.96,.83,2.48);
-   for(let i=0;i<6;i++)flor(cx+s*(.61+.2*i),5.22+.22*Math.sin(i*.96),.64,.11,C)
+   p=padre;
+   obj(cx+s*1.39,2,-4.77,.14,4,5.54,0xe5d9c6);
+   obj(cx+s*1.33,.25,-4.79,.16,.5,5.5,0xaa9078)
   }
-  medalla(cx,5.26,.75,.73,.82,D);medalla(cx,5.27,.85,.34,.45,M);break}
-
-
+  obj(cx,5.18,-.72,3.02,1.84,2.08,cal);
+  curva(cx,3.96,-1.74,3,.19,.36,2.12,moldura);
+  curva(cx,3.87,-1.6,2.87,.19,.11,1.91,anil);
+  obj(cx,4.22,-3.62,3.13,.2,7.59,0x694124);
+  for(let j=0;j<9;j++)obj(cx,4.05,-j*.84,3.14,.14,.15,W);
+  obj(0,5.04,-1.65,w,.14,3.45,0x844633).rotation.x=.19;
+  serie(Math.round(w/.2),w,(x,i)=>obj(x,5.09,-1.65,.2,3.48,.2,[0x754437,0x934d34,0x844433][i%3],round).rotation.x=1.38);
+  for(const [y,d] of [[4.56,.15],[4.69,.24],[4.85,.31]])faja(y,moldura,.1,d);
+  for(const [y,d,a] of [[6.11,.46,10.46],[6.24,.53,10.54],[6.96,.63,5.53],[7.1,.72,5.71]])faja(y,moldura,.13,d,0,a,cx);
+  obj(cx,6.51,0,5.24,.94,1,cal);
+  for(const s of [-1,1]){
+   const x=cx+s*3.64;
+   vano(x,1.03,1.39,2.19,.16,.37,moldura,anil,1);
+   for(let j=0;j<3;j++)for(const lado of [-1,1])
+    obj(x+.307*lado,1.43+j*.62,.66,.51,.53,.05,0x102864);
+   reja(x,1.04,.79,1.44,2.05,F,9);
+   for(let j=0;j<5;j++)obj(x,1.21+j*.427,.8,1.48,.033,.049,F);
+   curva(x,3.13,.46,1.77,.193,.104,.44,moldura);
+   curva(x,3.24,.46,1.87,.193,.084,.51,cal);
+   const centro=cx+s*2.065;
+   obj(centro,.53,.53,1.31,1.1,.94,moldura);
+   obj(centro,2.76,.67,1,3.41,.33,cal);
+   obj(centro,2.72,.94,1,1,1,moldura,salomonica);
+   for(const j of [1.6,2.53]){
+    const u=cx+s*j;
+    obj(u,3.39,.84,.236,4.52,.42,moldura);
+    for(const [y,a] of [[1.09,.33],[4.6,.31],[4.75,.35],[5.29,.31],[5.65,.39],[5.82,.46]])
+     obj(u,y,.87,a,.105,.54,cal)
+   }
+   for(const y of [1.12,4.38,4.58,5.28,5.64])obj(centro,y,.91,.44,.133,.47,cal);
+   obj(centro,5.04,.86,.27,1.24,.37,moldura);
+   obj(centro,5.9,.62,1.36,.17,.97,cal);
+   obj(cx+s*6.12,3.66,.49,.044,2.73,.05,F,cube,-s*.34);
+   bandera(cx+s*6.58,4.93,.51,2.29)
+  }
+  // Molduras quebradas, con arco central sobre el escudo.
+  for(const [dy,d] of [[0,.11],[.17,.06],[.32,.12]]){
+   for(const s of [-1,1])obj(cx+s*1.025,5.66+dy,.79,1.21,d,.39,cal,cube,-s*.41);
+   curva(cx,5.89+dy,.53,.96,.29,d,.47,cal)
+  }
+  medalla(cx,5.08,.65,.79,.92,F);
+  medalla(cx,5.08,.76,.52,.69,0x504739);
+  medalla(cx,5.08,.84,.44,.61,0x262527);
+  for(let j=-5;j<=5;j++){
+   const t=j*.167;
+   obj(cx+.51*Math.sin(t),5.08+.56*Math.cos(t),.82,.025,j%2?.145:.24,.05,F,cube,-t)
+  }
+  for(const s of [-1,1])for(let j=0;j<8;j++){
+   const t=j*.32-1.21;
+   obj(cx+s*.386*Math.cos(t),5.08+.47*Math.sin(t),.82,.12,.201,.073,F,ball,-s*(.78+t))
+  }
+  obj(cx,5.09,.94,.04,.36,.04,M,round);
+  for(const s of [-1,1])obj(cx+s*.09,5.02,.95,.24,.056,.053,M,round,-s*1.1);
+  medalla(cx,5.26,.951,.108,.118,0x996246);
+  break}
  case 'patio':
   pared(h,0xd1d2ce);cornisa(h);tienda(0,w,'La Empanada','#bb281c','#ffcf52',3);
   serie(2,w,x=>vano(x,4.89,1.76,3.22,.84));break;

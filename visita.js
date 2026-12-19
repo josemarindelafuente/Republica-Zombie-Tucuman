@@ -3,11 +3,24 @@ const recorrido=['N','E','S','W','A','B','C','D'];
 let visor=false,actualVista=0,anterior=null;
 const fotos=recorrido.flatMap(s=>[{s,n:'Vista de la cuadra'},...frentes.filter(f=>f.s===s)]);
 fotos.splice(fotos.findIndex(f=>f.k==='gobierno')+1,0,temploSanFrancisco);
+const vistasPlaza=[
+ ['Cartel · San Miguel de Tucumán',[57.08,1.46,-60.89,54.34,1.03,-55]],
+ ['Plaza Independencia · Vista aérea',[0,151,8,0,0,0]],
+ ['La Libertad · Lola Mora',[-21,2.4,-4,0,5.43,0]],
+ ['La Libertad · Detalle',[-7.5,11.85,-2.4,0,11.16,0]],
+ ['Fuente ornamental',[1,2.2,16.4,0,2.7,31]],
+ ['Senderos y jardines',[-16,1.77,-44,-10,2,-32]]
+];
+for(const [n,vistaPlaza] of vistasPlaza)fotos.push({n,vistaPlaza,s:'N'});
 for(let [i,f] of fotos.entries()){
  let opt=document.createElement('option');opt.value=i;opt.textContent=f.n;
- if(!f.a){let g=document.createElement('optgroup');g.label=calles[f.s];$('elegir').append(g)}
+ if(f.vistaPlaza&&f.n===vistasPlaza[0][0]){let g=document.createElement('optgroup');g.label='Plaza Independencia';$('elegir').append(g)}
+ else if(!f.a&&!f.vistaPlaza){let g=document.createElement('optgroup');g.label=calles[f.s];$('elegir').append(g)}
  $('elegir').lastChild.append(opt)
 }
+// Puntos de vista interiores del mismo modelo que se recorre en la partida.
+const patiosCasa=[null,[64.2,1.79,291.67,45,2.02,291.67],[35.6,1.78,291.95,24,1.65,295.2],[7.96,1.79,295.91,-15,2.75,291.7]];
+$('vistaCasa').onchange=()=>vista(actualVista);
 function vista(i){
  actualVista=(i+fotos.length)%fotos.length;
  let f=fotos[actualVista],s=f.s,zona=frentes.filter(q=>q.s===s);
@@ -19,9 +32,17 @@ function vista(i){
  if('SWAC'.includes(s))dir.negate();
  if(f.k==='gobierno'){centro.addScaledVector(dir,-10);centro.y=13.45;d=Math.max(d,54)}
  $('street').href=f.sv||zona[Math.floor(zona.length/2)].sv;
- $('pie').hidden=!f.a;
+ const selector=$('vistaCasa');
+ selector.hidden=f.k!=='casa';
+ if(selector.hidden)selector.selectedIndex=0;
+ const interior=patiosCasa[selector.selectedIndex];
+ entorno.visible=f.k==='casa'||!!f.vistaPlaza;
+ plazaIndependencia.agua.visible=!!f.vistaPlaza;
+ $('street').hidden=!!f.vistaPlaza;
+ salidaFinal.visible=false;
+ $('pie').hidden=!f.a||!!interior;
  const pie=f.a&&$('pie').getAttribute('aria-pressed')==='true';
- $('medir').disabled=!!pie;
+ $('medir').disabled=!!pie||!!interior||!!f.vistaPlaza;
  if(pie){
   d=Math.max(8.25,Math.min(17,(an+3)/cam.aspect));
   centro.y=Math.min(5.7,alto*.5,d*.32);
@@ -32,16 +53,23 @@ function vista(i){
   d=Math.max(d,47)
  }
  cam.position.copy(centro).addScaledVector(dir,d);cam.position.y=pie?1.72:alto*.34+1.5;
+ if(interior){
+  cam.position.fromArray(interior);centro.fromArray(interior,3)
+ }
+ if(f.vistaPlaza){cam.position.fromArray(f.vistaPlaza);centro.fromArray(f.vistaPlaza,3)}
  cam.lookAt(centro);sky.position.copy(cam.position);
- for(let k in ciudad)ciudad[k].visible=k==s||s==='A'&&k==='S'||s==='S'&&k==='A';
+ for(let k in ciudad)ciudad[k].visible=!!f.vistaPlaza||k==s||s==='A'&&k==='S'||s==='S'&&k==='A';
  $('elegir').value=actualVista;
  $('via').textContent=calles[s];
  $('detalle').textContent=f.a?'Frente parcelario ≈ '+f.w.toFixed(1).replace('.',',')+' m   ·   Altura de referencia ≈ '+String(f.h).replace('.',',')+' m   ·   Padrón '+f.id:zona.length+' frentes   ·   '+(an.toFixed(1).replace('.',','))+' m entre extremos';
  if(f===temploSanFrancisco)$('detalle').textContent='25 de Mayo y San Martín · Frente este · Dimensiones estimadas';
  $('pos').textContent=String(actualVista+1).padStart(2,'0')+' / '+fotos.length;
- renderer.render(scene,cam);mapas.visor(f);
+ if(interior)$('detalle').textContent=selector.value+' · Casa Histórica de la Independencia';
+ if(f.vistaPlaza){$('via').textContent='PLAZA INDEPENDENCIA';$('detalle').textContent=f.n}
+ renderer.render(scene,cam);
+ if(interior||f.vistaPlaza)$('pines').replaceChildren();else mapas.visor(f);
  $('cotas').replaceChildren();
- if(!pie&&$('medir').getAttribute('aria-pressed')==='true'){
+ if(!f.vistaPlaza&&!interior&&!pie&&$('medir').getAttribute('aria-pressed')==='true'){
   let prev=-Infinity,top=0;
   const regs=(f.a?[f]:zona).map(d=>{
    let pts=[d.a,d.b].map(([x,z])=>new V(x,.1,z).project(cam));
@@ -62,6 +90,8 @@ function vista(i){
 function salirVisita(){
  if(!visor)return;
  visor=false;
+ plazaIndependencia.agua.visible=true;
+ salidaFinal.visible=anterior.salida;
  cam.position.copy(anterior.pos);cam.quaternion.copy(anterior.rot);cam.fov=70;cam.updateProjectionMatrix();
  for(let k in ciudad)ciudad[k].visible=true;
  for(let m of mobs)m.p.visible=true;
@@ -73,7 +103,7 @@ function salirVisita(){
  $('visita').hidden=true;$('menu').hidden=false;sky.position.copy(cam.position);renderer.render(scene,cam)
 }
 $('tour').onclick=()=>{
- anterior={pos:cam.position.clone(),rot:cam.quaternion.clone(),niebla:scene.fog};
+ anterior={salida:salidaFinal.visible,pos:cam.position.clone(),rot:cam.quaternion.clone(),niebla:scene.fog};
  visor=true;$('visita').hidden=false;$('menu').hidden=true;
  for(let m of mobs)m.p.visible=false;
  restosZombie.visible=false;
