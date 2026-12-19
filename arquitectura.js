@@ -1,3 +1,8 @@
+const temploSanFrancisco={
+ k:'sanFrancisco',n:'Iglesia de San Francisco',s:'W',
+ a:[-81.42,-102.5],b:[-81.42,-82],w:20.5,h:29,
+ sv:'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-26.82956,-65.20433&heading=282&pitch=14'
+};
 // Fachadas orientadas según los vértices de cada frente. Un metro = una unidad.
 function construirCiudad(){
  const C=0xf5e5ca,L=0xd6c1a6,M=0x917960,F=0x292a2b,G=0x29373b,W=0x5e3525,D=0x202126,R=0xa45438,H=0x424753;
@@ -736,120 +741,474 @@ function construirCiudad(){
    obj(x,h+.64,.05,.55,1.13,.28,R)
   });break;
  case 'gobierno':{
-  let ancho=66,centro=.8;
-  // Retiro del palacio; en la vereda quedan las dos rampas, el zócalo y la escalinata.
-  p=group(p,centro,0,-13);
-  pared(14,0xb59b7d,37,0,ancho);cornisa(14,L,0,ancho);
-  for(let s of [-1,1]){
-   serie(4,13,x=>{for(let y of [1.9,8.3]){vano(x,y,1.7,3.99,.67);pil(x-1.45,y-.53,5.51,.4);balcon(x,y,2.25,.49)}},s*17.17);
-   reja(17*s,14.15,.05,14,1,C)
+  // Frente de 25 de Mayo. Cotas locales desde el plano de las alas.
+  p=group(p,.8,0,-13);
+  const paris=0xc4b3a0,relieve=0xe5d6bf,sombra=0x846f60,pizarra=0x394256;
+  const anillo=new T.TorusGeometry(.46,.042,5,24);
+  // Paños curvos de planta rectangular con esquinas redondeadas.
+  // Los nervios siguen la misma sección que la cubierta hasta la linterna.
+  function cupula(x,y,z,a,d,alto,principal){
+   const perfil=[[0,1],[.22,.99],[.44,.96],[.62,.91],[.78,.83],[.9,.72],[.97,.61],[1,.51]];
+   const vertices=[],caras=[],n=principal?32:18;
+   const borde=[];
+   for(let k=0;k<4;k++)for(let j=0;j<n;j++){
+    const t=2*j/n-1,r=1/Math.pow(1+t**8,1/8);
+    borde.push([[t,1],[1,-t],[-t,-1],[-1,t]][k].map(v=>v*r))
+   }
+   const N=borde.length;
+   perfil.forEach(([h,r],i)=>{
+    borde.forEach(([u,v],j)=>{
+     vertices.push(u*a*.5*r,h*alto,v*d*.5*r);
+     if(!i)return;
+     const q=(i-1)*N+j,s=(i-1)*N+(j+1)%N;
+     caras.push(q,s,q+N,s,s+N,q+N);
+     const [h0,r0]=perfil[i-1];
+     const dx=u*a*.5*(r-r0),dy=(h-h0)*alto,dz=v*d*.5*(r-r0);
+     const nervio=obj(x+u*a*.25*(r+r0),y+alto*(h+h0)*.5,z+v*d*.25*(r+r0),
+      .085,Math.hypot(dx,dy,dz)+.045,.105,0x71798a);
+     nervio.quaternion.setFromUnitVectors(new V(0,1,0),new V(dx,dy,dz).normalize())
+    })
+   });
+   const techo=new T.BufferGeometry();
+   techo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+   techo.setIndex(caras);techo.computeVertexNormals();
+   obj(x,y,z,1,1,1,pizarra,techo);
+   const cima=y+alto;
+   for(const [h,l,c] of [[0,.55,F],[.24,.39,H],[.53,.42,pizarra],[.7,.36,M],[.88,.21,H]])
+    obj(x,cima+h,z,a*l,.28,d*l,c);
+   const escala=principal?1:.68;
+   for(const [h,l,r] of [[1.22,.58,1.26],[1.61,.22,1.54],[2.45,1.62,.43],[3.22,.19,.78],[4.2,.23,.54]])
+    obj(x,cima+1+(h-1)*escala,z,r*escala,l*escala,r*escala,H,round);
+   for(const [h,r] of [[3.72,1.39],[4.95,.85]])obj(x,cima+1+(h-1)*escala,z,r*escala,r*.94*escala,r*escala,H,ball);
+   obj(x,cima+1+6.22*escala,z,.23*escala,4.75*escala,.23*escala,H,cone)
   }
-  for(let x of [-28,0,28]){
-   let a=x?10:20,al=x?16:19;
-   obj(x,al/2,-3.5,a,al,13,0xc7ab8a);cornisa(al,C,3,a,x);
-   for(let y of [1.22,7.4,8.27,15.46])faja(y,C,.39,.45,3,a,x);
-   for(let i of [-1,0,1])for(let y of [1.55,8.6])vano(x+i*a*.275,y,a*.182,5.21,a*.09,3.09,L,D,2);
-   for(let k of [-.453,-.38,-.14,.14,.38,.453])column(p,x+k*a,1.62,3.56,al-2.21,x?.48:.81);
-   for(let k=-4;k<=4;k++){obj(x+k*a/9,al+.6,3,.38,1.35,.44,L);medalla(x+k*a/9,al+1.32,3,.52,.5,C)}
-   for(let j=0;j<23;j++){
-    let t=j/23,f=Math.sqrt(1-t*t);
-    obj(x,al+1+t*5,-1,a*.91*f,.24,10.52*f,0x393840,disco)
+  function pilastra(x,y,z,l){
+   pil(x,y,l,.61,z,relieve);
+   for(let i=-1;i<=1;i++)obj(x+i*.15,y+l-1.62,z+.37,.054,1.13,.1,M);
+   flor(x,y+l-.82,z+.46,.31,L);
+   medalla(x,y+l-.82,z+.57,.44,.44,relieve);
+   obj(x,y+l-.19,z+.31,.83,.23,.65,relieve)
+  }
+  function friso(x,y,z,a,n){
+   faja(y,paris,1.32,.15,z,a,x);
+   for(const j of [-1,1])faja(y+j*.57,relieve,.12,.32,z,a,x);
+   serie(n,a,t=>{
+    obj(t,y,z+.18,a/n-.39,.82,.15,sombra);
+    obj(t,y,z+.28,a/n-.56,.66,.11,L);
+    medalla(t,y,z+.35,.52,.52,relieve);
+    obj(t-a/n*.5,y,z+.29,.24,1.05,.39,relieve)
+   },x)
+  }
+  function emblema(x,y,z){
+   for(const [j,c] of [H,C,0x85b3c7,C].entries())
+    medalla(x,y,z+j*.08,1.08-j*.2,1.37-j*.24,c);
+   for(const s of [-1,1]){
+    obj(x+s*.91,y,z,.26,1.25,.35,relieve);
+    for(let i=0;i<4;i++)medalla(x+s*(.43+.13*i),y+.65-i*.13,z+.18,.22,.28,L)
    }
-   obj(x,al+.39,-1,a*.92,.81,10.5,M);
-   obj(x,al+6,-1,a*.29,.35,3.22,F,round);
-   for(let j=-1;j<=1;j++){
-    let t=x+j*a*.275;
-    rayos(t,6.76-a*.09,3.68,a*.086,C);
-    reja(t,1.59,3.67,a*.178,3.08,F,12);
-    if(x)balaustres(t,8.53,3.79,2.1);
+   flor(x,y+.89,z+.09,.19,C)
+  }
+  function ventanaPalacio(x,y,z,alta){
+   const l=alta?4.27:3.85;
+   vano(x,y,1.51,l,.23,z,relieve,0x556170,0);
+   for(let j=-2;j<=2;j++)obj(x+.22*j,y+l*.47,z+.29,.038,l*.84,.06,0x838997);
+   obj(x,y+l,z+.32,.49,.65,.34,relieve);
+   flor(x,y+l+.1,z+.54,.165,L);
+   balcon(x,y,1.97,.57,z);
+   for(let i=-1;i<=1;i++)obj(x+i*.56,y+.46,z+.63,.46,.46,.1,F,anillo)
+  }
+  pared(13.35,paris,37,0,66);
+  cornisa(13.35,relieve,0,66);
+  for(const s of [-1,1]){
+   const eje=s*18.5;
+   for(let y of [1.36,7.47,11.99])faja(y,L,.27,.21,0,14,eje);
+   serie(4,14,t=>{
+    ventanaPalacio(t,1.66,0,false);ventanaPalacio(t,7.54,0,false);
+    obj(t,12.52,.19,1.81,.64,.24,M);obj(t,12.52,.34,1.55,.45,.12,L);
+    reja(t,13.5,.12,3.5,1.04,F,7);
+    for(let j=-1;j<=1;j++)obj(t+j*.96,14.03,.17,.68,.68,.12,M,anillo)
+   },eje);
+   faja(14.58,L,.18,.21,0,14,eje);
+   for(let j=0;j<=4;j++){
+    const t=eje+j*3.5-7;
+    pilastra(t,7.4,0,5.51);pil(t,1.52,5.59,.45);
+    obj(t,14.17,0,.54,1.62,.67,L);
+    obj(t,15.09,0,.52,.72,.52,relieve,ball)
    }
-   for(let j of [-.29,-.145,0,.145,.29]){
-    let u=x+j*a;
-    obj(u,al+1.16,3.96,.97,1.45,.67,L);
-    medalla(u,al+1.92,4.28,1.15,.89,C);medalla(u,al+1.47,4.36,.62,.89,H);
-    for(let r=0;r<7;r++){
-     let t=r*.16;obj(u,al+1.65+t*4.29,4.03-3.3*t*t,.13,.98,.15,0x857469).rotation.x=-t*.86
+  }
+  // Pabellones de los extremos y ventanas que flanquean la logia.
+  for(const x of [-29.25,-9.48,9.48,29.25]){
+   const extremo=Math.abs(x)>20,a=extremo?7.5:4.1,z=extremo?2.28:2.67,y=extremo?13.6:16.05;
+   pared(y,paris,12,z,a,x);
+   cornisa(y,relieve,z,a,x);
+   ventanaPalacio(x,1.59,z,false);
+   const alto=extremo?4.56:5.17;
+   vano(x,7.94,2.17,alto,.32,z,relieve,0x37404c,1);
+   for(const s of [-1,1]){
+    pilastra(x+s*1.55,7.64,z,alto+.64);
+    pil(x+s*1.55,1.45,5.84,.54,z);
+    if(extremo)pilastra(x+s*3.15,1.43,z,11.68)
+   }
+   faja(7.54,relieve,.37,.63,z,a,x);
+   reja(x,7.86,z+.65,2.54,1,F);
+   if(extremo){
+    pared(15.82,L,8,2.08,6.83,x);
+    friso(x,14.49,2.35,7.12,5);
+    emblema(x,14.9,2.85);
+    cornisa(15.95,L,2.29,7.41,x);
+    cupula(x,16,-1.53,7.2,7.8,2.92,false)
+   }else friso(x,14.9,z,a,2)
+  }
+  // Triple ingreso, con logia superior y antepecho de piedra y hierro.
+  pared(16.05,paris,12,3,14.9);
+  for(let y=1.6;y<14;y+=.49)faja(y,0xab957e,.022,.035,3,14.9);
+  for(let x of [-4.22,0,4.22]){
+   for(const superior of [false,true]){
+    const y=superior?8:1.57,r=superior?1.18:1.49,arranque=superior?12.65:5.34;
+    hueco(x,y,r*2,arranque-y+r,D,r,3.14);
+    dovelas(x,arranque,3.34,r+.16);
+    obj(x,arranque+r+.21,3.52,.4,.57,.39,C);
+    for(const s of [-1,1]){
+     const t=x+s*(r+.15);
+     obj(t,(y+arranque)/2,3.27,.27,arranque-y,.54,relieve,superior?round:cube);
+     obj(t,arranque,3.32,.47,.24,.65,L)
+    }
+    if(superior){
+     vano(x,8.26,1.93,3.94,.33,3.17,0x463631,0x394150,1)
+    }else{
+     // Contramarco en sombra, dos hojas de madera detrás de la cancela.
+     hueco(x,y,2.61,4.98,0x47372f,1.27,3.21);
+     hueco(x,y,2.32,4.73,0x18171b,1.13,3.27);
+     rayos(x,5.15,3.35,1.08,0x675044);
+     for(const j of [-1,1]){
+      const t=x+j*.57;
+      obj(t,3.32,3.32,1.09,3.51,.055,0x52372d);
+      for(const h of [2.26,3.57,4.66]){
+       obj(t,h,3.36,.85,h===3.57?1.27:.65,.028,0x312728);
+       obj(t,h,3.38,.69,h===3.57?1.1:.51,.02,0x42302a)
+      }
+      obj(x+j*1.38,5.29,3.44,.32,.16,.38,L)
+     }
+     reja(x,1.62,3.56,2.92,2.98,0x28252a,14);
+     for(let j=-2;j<=2;j++){
+      const t=x+j*.54;
+      obj(t,4.68+.14*Math.cos(j),3.59,.53,.72,.1,M,anillo);
+      obj(t,3.53,3.59,.47,.87,.08,H,anillo)
+     }
     }
    }
-   if(!x){
-    for(let i of [-1,1]){
-     for(let j=0;j<7;j++)medalla(i*(1.15+j*.42),al-.55-.64*Math.sin(j*.55),3.93,.46,.41,C);
-     obj(i*2.51,al-.36,3.74,.82,1.74,.69,L,ball,.3*i);
-     medalla(i*2.62,al+.55,3.86,.47,.54,C);
-     for(let j=0;j<3;j++)obj(i*5.5,15.82+j*.51,3.47,1.48,.33,.38,C)
-    }
-   }obj(x,al+8,-1,.24,5,.24,F);
-   medalla(x,al-.72,3.84,2.04,2.04,M);medalla(x,al-.72,3.99,1.62,1.62,L);
-   if(x){medalla(x,al-.72,4.07,1.51,1.51,0x46392c);obj(x,al-.43,4.2,.068,.58,.05,C);obj(x-.19,al-.79,4.2,.48,.075,.05,C,cube,.4)}
-   for(let j of [-1,1])obj(x+j*.65,al+6.3,-1,.41,.84,.41,M,cone);
-   if(!x){
-    balcon(0,8.51,16.44,1.39,3.48,C);balaustres(0,8.51,4.92,16.42);
-    for(let i=-1;i<=1;i++)flor(i*5.47,7.73,4.76,.25,C);
-    for(let i=0;i<3;i++)obj(2,28.8-i*.63,-1,4,.63,.1,i==1?C:0x6eb4d8)
+   obj(x,8.12,4.63,4.2,.98,.33,L);
+   obj(x,8.14,4.82,2.75,.57,.07,G);
+   for(let i=-2;i<=2;i++)obj(x+i*.51,8.15,4.88,.45,.45,.09,M,anillo)
+  }
+  for(const x of [-7.09,-6.17,-2.11,2.11,6.17,7.09]){
+   pilastra(x,8,3.17,6.38);pil(x,1.5,5.81,.54,3.1);
+   obj(x,7.12,3.73,.56,.88,1.49,L,cube,.08);
+   obj(x,8,4.66,.51,1.16,.55,relieve)
+  }
+  faja(7.56,relieve,.29,1.02,3.96,14.83);
+  faja(8.69,C,.14,.31,4.65,14.84);
+  friso(0,14.99,3.16,14.94,7);
+  cornisa(16.05,relieve,3.24,15.34);
+  obj(0,17.94,-2.17,14.61,4,10,paris);
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){
+    const x=s*(2.65+j*1.62);
+    obj(x,17.04,2.89,1.37,.81,.14,G);
+    obj(x,17.04,3.01,.67,.69,.09,M,anillo);
+    pil(x+s*.8,16.23,1.94,.3,2.92)
    }
   }
-  for(let j=0;j<9;j++)obj(0,.09+j*.17,10-j*.71,17,.21,.92,L);
-  for(let s of [-1,1]){
-   reja(34*s,0,1.22,6.35,2.9);
-   for(let k=0;k<6;k++)obj(s*(32.2+k*.76),1.41,1.17,.78,2.65,1.81,0x515c34,ball)
+  friso(0,19,2.98,14.76,15);
+  cornisa(19.94,L,2.94,14.83);
+  obj(0,17.64,3.3,3.38,2.91,.88,L);
+  cornisa(19.05,C,3.8,3.65);
+  emblema(0,17.62,3.84);
+  cupula(0,20,-2.61,14.48,11.57,4.76,true);
+  // Mástil adelantado respecto de la aguja central.
+  obj(0,21.05,3.49,.076,4.08,.076,F);
+  for(let i=0;i<3;i++)obj(1.08,22.81-i*.43,3.49,2.16,.43,.062,i===1?C:0x6eb4d8);
+  function candelabro(x,y,z){
+   obj(x,y+1.12,z,.12,2.24,.12,M,round);
+   for(const h of [.15,.33,1.89,2.13])obj(x,y+h,z,.31,.15,.31,M,round);
+   for(const j of [-1,0,1]){
+    obj(x+j*.23,y+2.23,z,.068,.73,.07,M,cube,-j*.73);
+    const h=y+2.93-Math.abs(j)*.34;
+    obj(x+j*.47,h-.24,z,.32,.12,.32,0x6d5431,round);
+    b(p,x+j*.47,h,z,.41,.43,.41,0xfff0c9,ball,0,bright)
+   }
   }
-  for(let s of [-1,1])for(let j=0;j<17;j++){
-   let t=j/16;obj(s*(9+t*1.39*16),1.22*(1-t*.81),8-5.5*t*t,1.48,.38,5.5,stone);obj(s*(9+t*1.39*16),.96,11-5.5*t*t,1.48,2.2-t,.59,L)
+  obj(0,.75,4.07,15,1.5,2.39,L);
+  for(let j=0;j<10;j++)obj(0,.075*(j+1),11.48-j*.67,13.95,.15*(j+1),.69,relieve);
+  for(const s of [-1,1]){
+   // Tramos tangentes al arco de la rampa con balaustrada descendente.
+   const punto=t=>new V(s*(7+23*t),1.5*(1-t),10.95-6.8*t*t);
+   for(let j=0;j<16;j++){
+    const a=punto(j/16),b=punto((j+1)/16),m=a.clone().lerp(b,.5);
+    const largo=Math.hypot(b.x-a.x,b.z-a.z);
+    const padre=p;
+    p=group(p,m.x,m.y,m.z,Math.atan2(a.z-b.z,Math.abs(b.x-a.x))*s);
+    p.rotation.z=-s*Math.atan(.09375/largo);
+    obj(0,-.81,-2.36,largo+.17,1.6,4.94,stone);
+    balaustres(0,.05,0,largo+.1,L);
+    if(j%4===0){
+     obj(-s*largo/2,.62,0,.77,1.29,.73,relieve);
+     obj(-s*largo/2,1.32,0,.88,.16,.86,L)
+    }
+    p=padre;
+    if(j===0||j===8)candelabro(a.x,a.y+1.4,a.z)
+   }
+   reja(33*s,0,1.22,6.35,2.9);
+   // Jardines bajos entre el retiro curvo y la vereda.
+   obj(21*s,.08,11.69,25,.15,2.44,0x535a32);
+   for(const [x,h] of [[14.6,3.14],[25.7,5.6]]){
+    const tronco=group(p,x*s,0,11.52);
+    b(tronco,0,h/2,0,.41,h,.41,0x654734,round);
+    for(let k=0;k<12;k++){
+     const hoja=group(tronco,0,h,0,k*2.4);
+     const color=[0x596630,0x36491e,0x73803a][k%3];
+     const dy=.47+.24*(k%3);
+     b(hoja,.59,dy/2,0,1.51,.18,.58,color,ball,Math.atan2(dy,1.18));
+     b(hoja,1.69,dy-.3,0,1.42,.15,.49,color,ball,-.51);
+     b(hoja,2.37,dy-1,0,1.23,.12,.28,color,ball,-1.07)
+    }
+   }
+   for(let j=0;j<16;j++){
+    const x=s*(9+j*1.53);
+    obj(x,.48,11.97,2.09,1.39+.42*Math.sin(j*2.3),1.38,j%2?0x53613b:0x404f28,ball)
+   }
   }
   break}
  case 'catedral':{
   p=group(p,0,0,-4.31);
-  pared(13.8,0xc6b790,34);lineas(0,13.8);
-  for(let i of [-1,0,1]){
-   portal(i*5.95,.54,3.46,6.25,.65,0,0x553d2c);medalla(i*5.95,9.79,.2,2.49,2.49,C);medalla(i*5.95,9.79,.32,2.03,2.03,G)
-  }
-  for(let x of [-9,-7.6,-1,1,7.6,9])column(p,x,.47,3.35,11.84,1.06);
-  faja(12.76,C,1.21,2.32,2,22);cornisa(13.94,C,3.95,22.66);
-  obj(0,14,.2,22,4.9,4,L,fronton);obj(0,14.3,4.28,19.5,4,.19,0xb9a688,fronton);
-  for(let i=-6;i<=6;i++){let y=2.45-Math.abs(i)*.31;obj(i*1.26,14.25+y*.48,4.55,.87,y,.39,C,ball,i*.16);medalla(i*1.26,14.25+y,4.57,.46,.53,C)}
-  for(let s of [-1,1]){
-   obj(5.46*s,16.42,4.37,12.33,.5,.61,C,cube,-s*.417);
-   let x=s*14.49;
-   obj(x,13.94,-.83,7.38,28,7.75,0xe2c696);
-   for(let q of [-1,1]){
-    pil(x+q*3.18,0,11.7,.61,3.14);
-    for(let j=0;j<15;j++)obj(x+q*3.18,.44+j*.72,3.46,.73,.07,.16,L)
-   }
-   hueco(x,.38,4.34,9.91,L,2.13,3.09);hueco(x,.42,3.96,9.65,0xc7b290,1.97,3.18);
-   portal(x,.57,3.28,6.29,1.62,3.35,0x543120);rayos(x,5.29,3.83,1.53,W);
-   dovelas(x,5.29,3.79,1.86);
-   obj(x,8.72,3.31,2.94,2.33,.24,C);obj(x,8.72,3.46,2.69,2.11,.12,0xd6be97);
-   reja(x,13.26,3.84,7.2,.94,F,30);
-   for(let s of [-1,1])for(let i=0;i<12;i++)obj(x+3.25*s,.56+i*.88,3.52,.79,.83,.24,C);
-   for(let y of [.56,11.6,12.2,13.02,19.9,20.51,27.1,27.76])faja(y,C,.32,4.2,-.83,7.97,x);
-   for(let y of [13.47,21.15]){
-    vano(x,y,2.18,5.37,1.1,3.11,C,0x603d32,0);
-    for(let i=0;i<13;i++)obj(x,y+.18+i*.31,3.46,2,.075,.15,0x89604c);
-    for(let k of [-3,-2,2,3])column(p,x+k,y,3.36,5.65,.51)
-   }
-   if(s<0){medalla(x,24.77,3.68,2.1,2.1,F);for(let i=0;i<12;i++)medalla(x+Math.sin(i*PI/6)*.84,24.77+Math.cos(i*PI/6)*.84,3.78,.11,.17,C);obj(x,25.07,3.8,.105,.83,.1,C);obj(x+.16,24.66,3.8,.62,.11,.11,C,cube,-.73)}
-   obj(x,28.37,-.87,6.44,1.32,6.44,0x803d29,disco);
-   for(let j=0;j<12;j++){let r=j/12,a=6.23*(1-.91*r*r);obj(x,28.98+r*3,-.87,a,.27,a,0xa54a2a,disco)}
-   obj(x,32.14,-.87,1.64,.62,1.64,L,round);obj(x,32.81,-.87,.83,.85,.83,W,cone);cross(p,x,34,-.87)
-  }
-  for(let j=0;j<4;j++)obj(0,j*.12,4.23-j*.38,21,.13,.55,L);
-  cross(p,0,19.63,4.34);
-  obj(0,16,-31,14,11,14,C,disco);
-  for(let i=0;i<8;i++){
-   let t=i*PI/4;
-   let q=group(p,6.8*Math.sin(t),0,-31+6.8*Math.cos(t),t);
-   arch(q,0,14.85,.23,1.7,4.92,G);
-   for(let j of [-1,1])column(q,1.67*j,14.38,-.06,5.94,.42)
-  }
-  obj(0,20.63,-31,14.62,.28,14.62,L,disco);
-  obj(0,21.14,-31,14.91,.28,14.91,C,disco);
-  for(let i=0;i<14;i++){
-   let t=i/14,f=Math.sqrt(1-t*t);obj(0,21.45+t*7,-31,14*f,.55,14*f,0x526a83,disco);
-   for(let j=i%2;j<40;j+=2){
-    let a=j*PI/20;obj(Math.sin(a)*f*6.95,21.45+t*7,-31,.92*f,.56,.95*f,C,ball)
+  const nave=p,cal=0xfff1d6,arena=0xe6d19f,piedra=0xd3b891,bronce=0x534638;
+  const aro=new T.TorusGeometry(.48,.022,6,40);
+  const fuste=new T.CylinderGeometry(.435,.5,1,24);
+  const tunica=new T.CylinderGeometry(.19,.39,1,12);
+  function dorica(x,y,z,l,d){
+   obj(x,y+l/2,z,d,l,d,cal,fuste);
+   for(const [t,r,a,g] of [[.04,1.27,.08,cube],[.112,1.17,.062,round],[.16,1.09,.036,round],[.896,.96,.032,round],[.94,1.12,.055,round],[.982,1.32,.046,cube]])
+    obj(x,y+l*t,z,r*d,a*l,r*d,cal,g);
+   if(d>1)for(let j=-5;j<=5;j++){
+    const t=j*PI/12;
+    const o=obj(x+.471*d*Math.sin(t),y+l*.53,z+.471*d*Math.cos(t),.032,l*.704,.032,0xdbcdb3);
+    o.rotation.z=.065*d*Math.sin(t)/l;o.rotation.x=-.065*d*Math.cos(t)/l
    }
   }
-  dome(p,0,28,-31,1.63,L);break}
+  // Tres puertas retiradas, con lunetos, faroles y vitrales circulares.
+  pared(13.84,0xa38a64,40);
+  // Sombra de la cubierta del atrio, visible también en el visor sin sombras.
+  pintar(0,6.09,.02,22.17,11.81,'sombraCatedral',(c,u,v)=>{
+   const fondo=c.createLinearGradient(0,0,0,v);
+   fondo.addColorStop(0,'#65513b');fondo.addColorStop(.32,'#927851');
+   fondo.addColorStop(.89,'#c4ab7b');fondo.addColorStop(1,'#8b7656');
+   c.fillStyle=fondo;c.fillRect(0,0,u,v)
+  });
+  obj(0,.2,2.06,22.42,.42,4.21,L);
+  for(let j=0;j<4;j++)obj(0,.05+j*.105,5.18-j*.34,21.93,.11,.39,L);
+  function vitral(x){
+   medalla(x,9.86,.14,3.26,3.26,0x967b56);
+   medalla(x,9.86,.26,2.92,2.92,0x272630);
+   for(let j=0;j<12;j++){
+    const t=j*PI/6;
+    obj(x+.9*Math.sin(t),9.86+.9*Math.cos(t),.36,.46,.89,.12,0x69533c,aro,-t)
+   }
+   obj(x,9.86,.36,1.16,1.16,.18,M,aro);
+   flor(x,9.86,.42,.24,0xae8a50)
+  }
+  for(const x of [-6.35,0,6.35]){
+   vitral(x);
+   portal(x,.45,2.99,5.76,1.46,0,0x41271e);
+   hueco(x,4.57,2.82,1.53,x?0x384349:0x99753d,1.39,.48);
+   if(x)rayos(x,4.66,.59,1.34,M);
+   else{
+    medalla(0,5.39,.57,.52,.52,0xe4bf72);
+    medalla(0,5.39,.65,.26,.33,0x785035);
+    obj(0,4.98,.65,.6,.6,.14,0x4c5263,cone);
+    faja(4.62,L,.08,.09,.61,2.87)
+   }
+   for(const lado of [-1,1]){
+    reja(x+lado*1.48,.47,.74,.38,3.85,F,4);
+    obj(x+lado*1.48,4.46,.74,.11,.29,.12,bronce,cone)
+   }
+   for(const s of [-1,1]){
+    pil(x+s*1.76,.44,6.36,.4,.14,L);
+    obj(x+s*.16,2.42,.48,.065,.67,.09,0xb49856);
+    obj(x+s*2.15,3.21,.58,.11,.67,.16,F);
+    obj(x+s*2.15,3.53,.68,.33,.48,.33,0xffcf83,round);
+    obj(x+s*2.15,3.84,.68,.52,.27,.52,F,cone)
+   }
+   cornisa(6.93,L,.35,4.38,x)
+  }
+  // Cuatro pares alineados con el friso, dejando libres los tres ejes.
+  for(const x of [-9.49,-3.17,3.17,9.49])
+   for(const s of [-1,1])dorica(x+.85*s,.42,3.38,11.39,1.15);
+  obj(0,12.95,2.08,22.48,2.34,4.31,arena);
+  faja(11.87,cal,.23,2.27,2.11,22.45);
+  cornisa(14.04,cal,4.18,22.45);
+  serie(13,21.92,(x,i)=>{
+   if(i%2)flor(x,12.83,4.34,.2,piedra);
+   else for(let j=-1;j<=1;j++)obj(x+j*.17,12.82,4.3,.14,1.2,.22,cal)
+  });
+  // Frontis. Piezas en relieve con poses distintas sobre el fondo triangular.
+  obj(0,14,.12,22.51,4.22,4.21,L,fronton);
+  obj(0,14.24,4.34,20.75,3.64,.08,0xbda67f,fronton);
+  for(const s of [-1,1]){
+   for(const [dy,d,c] of [[0,.39,cal],[.32,.12,L],[-.29,.11,piedra]])
+    obj(s*5.55,16.25+dy,4.54,12.01,d,.62,c,cube,-s*.356);
+  }
+  function figura(x,y,z,l,inclinacion,izq,der){
+   p=group(nave,x,y,z);
+   p.scale.setScalar(l);p.rotation.z=inclinacion;
+   obj(0,.29,0,.61,.58,.38,C,tunica);
+   obj(-.06,.53,-.01,.34,.64,.14,L,ball,.42);
+   obj(.02,.88,-.028,.24,.29,.18,L,ball);
+   obj(-.025,.794,.068,.129,.131,.067,cal,ball);
+   obj(0,.64,0,.32,.42,.17,cal,ball);
+   obj(0,.9,0,.19,.232,.183,cal,ball);
+   for(const s of [-1,1]){
+    const t=s<0?izq:der;
+    const codo=.11+.17*Math.cos(t),altura=.73+.17*Math.sin(t);
+    obj(s*(codo+.11)/2,(altura+.73)/2,.04,.119,.237,.13,cal,round,s*(t-PI/2));
+    const u=t+(s<0?.54:-.44);
+    obj(s*(codo+.1*Math.cos(u)),altura+.1*Math.sin(u),.071,.073,.22,.079,C,round,s*(u-PI/2));
+    obj(s*(codo+.2*Math.cos(u)),altura+.2*Math.sin(u),.087,.095,.103,.096,cal,ball);
+    obj(s*.081,.295,.071,.043,.49,.082,L,ball,-s*.15)
+   }
+   p=nave
+  }
+  for(const s of [-1,1]){
+   for(let i=0;i<7;i++)obj(s*(5.5+i*.47),14.55+(6-i)*.058,4.56,.95,.46,.2,C,ball,i*.16*s);
+   for(let i=0;i<9;i++){
+    const t=(i-4)*.32;
+    obj(s*5.34+Math.sin(t)*.69,14.48+Math.cos(t)*.69,4.62,.054,1.37,.09,cal,cube,-t)
+   }
+  }
+  figura(-3.77,14.39,4.64,1.71,-.4,-.85,.28);
+  figura(-2.27,14.38,4.63,2.17,.22,.96,-.59);
+  figura(-.7,14.39,4.65,2.21,-.18,.55,.63);
+  figura(1.39,14.41,4.65,2.86,.16,.67,-.81);
+  figura(2.84,14.41,4.63,1.85,.42,.51,-.78);
+  obj(1.98,15.43,4.83,.067,2.35,.07,cal,cube,.11);
+  for(const [y,a] of [[18.51,1.94],[18.77,1.43],[18.98,1.02]])obj(0,y,4.09,a,.25,1.13,cal);
+  figura(0,19.1,4.13,2.32,0,-1.06,-1.06);
+  obj(0,21.12,4.06,.62,.87,.45,L,ball);
+  // Dos torres escalonadas, con reloj en la oriental y campanas en la occidental.
+  const bulbo=new T.LatheGeometry([[2.63,0],[2.84,.38],[2.93,1.03],[2.84,1.52],[2.55,2.03],[2.05,2.37],[1.28,2.74],[.71,3.21],[.41,3.84],[.34,4.31],[0,4.37]].map(v=>new T.Vector2(...v)),8,PI/8);
+  const campana=new T.LatheGeometry([[.05,.68],[.33,.59],[.49,.36],[.56,-.23],[.79,-.56],[.81,-.66],[.64,-.63],[.32,.22]].map(v=>new T.Vector2(...v)),24);
+  function reloj(){
+   medalla(0,25.08,3.25,1.98,1.98,F);
+   medalla(0,25.08,3.36,1.79,1.79,0xfff9e5);
+   for(let j=0;j<12;j++){
+    const t=j*PI/6;
+    obj(.72*Math.sin(t),25.08+.72*Math.cos(t),3.45,.069,.22,.052,F,cube,-t)
+   }
+   obj(.15,25.23,3.51,.083,.56,.07,F,cube,-.79);
+   obj(-.28,25.26,3.5,.059,.72,.07,F,cube,1);
+   medalla(0,25.08,3.56,.14,.14,F)
+  }
+  function cuerpoTorre(y,z,campanas,conReloj){
+   const base=p;
+   p=group(base,0,y,z);
+   // El nicho queda detrás de las jambas, incluso visto de costado.
+   const ancho=z/2-.52;
+   for(const lado of [-1,1])obj(lado*(1.04+ancho/2),2.72,-.46,ancho,5.44,.92,arena);
+   obj(0,5.075,-.46,2.08,.73,.92,arena);
+   for(let j=-9;j<=9;j++){
+    const t=j*PI/19;
+    obj(1.17*Math.sin(t),3.58+1.17*Math.cos(t),-.4,.235,.3,1.04,arena,cube,-t)
+   }
+   if(!campanas)hueco(0,.27,2.12,4.43,D,1.05,.09);
+   if(campanas){
+    hueco(0,.27,2.12,4.43,D,1.05,-.89);
+    obj(0,3.28,-.37,2.1,.22,.29,W);
+    obj(0,2.45,-.39,1,1,.69,bronce,campana);
+    obj(0,1.81,-.39,.18,.41,.18,M,ball)
+   }else{
+    for(let j=0;j<16;j++)obj(0,.38+j*.198,.22,2.04,.166,.17,0x704538).rotation.x=.31;
+    obj(0,1.9,.37,.09,3.21,.12,W);
+    rayos(0,3.54,.3,.95,M)
+   }
+   obj(0,4.99,.14,.42,.49,.31,cal);
+   for(const s of [-1,1])for(const x of [1.68,2.64])dorica(s*x,.11,.26,5.24,.49);
+   p=base;
+   if(conReloj)reloj()
+  }
+  for(const s of [-1,1]){
+   const torre=group(nave,14.76*s,0,.15);
+   p=torre;
+   obj(0,6.96,0,7.13,14.04,7.3,arena);
+   obj(0,14.12,0,7.6,.31,7.68,cal);
+   obj(0,17.36,0,4.61,6.15,4.61,arena);
+   obj(0,20.74,0,6.51,1.97,6.51,arena);
+   obj(0,24.14,0,4.06,7.72,4.06,arena);
+   obj(0,27.45,0,5.96,.81,5.96,arena);
+   for(let k=0;k<4;k++){
+    p=group(torre,0,0,0,k*PI/2);
+    {
+     cuerpoTorre(14.32,3.25,s>0,false);
+     cuerpoTorre(21.68,2.98,s>0,s<0&&k===0);
+     reja(0,14.32,3.97,7.38,.7,F,28);
+     for(let j=-9;j<=9;j++){
+      const x=j*.32;
+      obj(x,21.3-.103*x*x,3.12,.36,.22,.61,cal,cube,Math.atan(-.206*x))
+     }
+    }
+    for(const [y,z,a] of [[13.98,3.62,7.65],[20.35,3.23,7.42],[27.74,2.97,6.99]])cornisa(y,cal,z,a);
+    if(k===0||k===1&&s>0||k===3&&s<0){
+     for(const j of [-1,1]){
+      for(let i=0;i<16;i++)obj(j*2.86,.47+i*.718,3.69,i%2?1.25:1.44,.687,.29,cal);
+      obj(j*1.67,5.65,3.72,.18,9.15,.2,L)
+     }
+     faja(1.04,piedra,.42,.24,3.65,7.18);
+     faja(10.26,L,.18,.23,3.65,3.52);
+     faja(11.94,cal,.29,.24,3.65,7.22);
+     for(const j of [-1,0,1])obj(j*2.17,12.79,3.68,.65,1.29,.21,cal)
+    }
+   }
+   p=torre;
+   const tambor=new T.CylinderGeometry(2.73,2.73,1,8,1,false,PI/8);
+   obj(0,28.45,0,1,1.36,1,0x944e38,tambor);
+   for(let j=0;j<8;j++){
+    p=group(torre,0,0,0,j*PI/4);
+    obj(0,28.54,2.54,.67,.64,.09,0x362521);
+    obj(0,28.9,2.57,.81,.12,.16,0x6a3928)
+   }
+   p=torre;
+   obj(0,29.12,0,1.06,.25,1.06,0x723e2c,tambor);
+   obj(0,29.2,0,1,1,1,0xa4593a,bulbo);
+   obj(0,33.65,0,.71,.72,.71,L,ball);
+   cross(p,0,34.79,0)
+  }
+  p=nave;
+  // Tambor y casquete de azulejos con rombos que convergen en la linterna.
+  obj(0,17.14,-31,14,10.3,14,cal,disco);
+  for(let i=0;i<10;i++){
+   const t=i*PI/5;
+   p=group(nave,0,0,-31,t);
+   vano(0,15.13,1.69,4.86,.84,6.91,L,G,1);
+   for(const j of [-1,1])pil(j*1.41,14.24,6.44,.37,6.78,cal)
+  }
+  p=nave;
+  for(const y of [20.66,21.19,22.08])obj(0,y,-31,14.87,.35,14.87,L,disco);
+  const azulejos=texture(1024,256,(c,u,v)=>{
+   c.fillStyle='#465c82';c.fillRect(0,0,u,v);
+   c.fillStyle='#f6f1de';
+   for(let j=0;j<=10;j++)for(let i=-1;i<=24;i++){
+    const x=(i+j%2*.5)*u/24,y=j*v/10;
+    c.beginPath();c.moveTo(x,y-16);c.lineTo(x+13,y);c.lineTo(x,y+16);c.lineTo(x-13,y);c.fill()
+   }
+  });
+  b(p,0,22.24,-31,7.08,7.12,7.08,0xffffff,new T.SphereGeometry(1,48,20,0,2*PI,0,PI/2),0,new T.MeshLambertMaterial({map:azulejos}));
+  obj(0,30.86,-31,3.52,3.61,3.52,cal,disco);
+  for(let j=0;j<8;j++){
+   p=group(nave,0,0,-31,j*PI/4);
+   hueco(0,29.83,.68,1.95,G,.34,1.78)
+  }
+  p=nave;
+  for(const y of [29.42,32.43])obj(0,y,-31,4.08,.28,4.08,L,disco);
+  obj(0,32.65,-31,3.7,2.77,3.7,0xc29c5d,ball);
+  cross(p,0,34.95,-31);break}
  case 'lateral':
   pared(11,0xe2cc9b,12,-.39,w-7.6,-3.8);faja(.69,M,1.36,.18,-.38,w-7.6,-3.8);cornisa(8,C,-.33,w-7.6,-3.8);cornisa(11,C,-.32,w-7.6,-3.8);
   for(let x of [-27,-22,-16,-9,5,12,19,25]){
@@ -940,18 +1299,143 @@ function construirCiudad(){
  ['B',[84.98,80.75],[80.73,84.96],14,'oficinas'],['B',[103.6,80.69],[84.98,80.75],14,'oficinas'],
  ['B',[84.78,218.46],[89.32,223.06],27,'local'],['A',[66.39,222.19],[69.17,219.13],6,'local'],
  ['D',[89.65,237.54],[85.46,241.31],8,'local']])frente({a,b:q,h:al,k,s,id:'esquina'},true);
- // San Francisco, al otro lado de San Martín.
- p=group(zonas.W,-90.6,0,-82);w=18.2;h=22;
- pared(16,0xd7a34e,50);pared(23,0xd2a456,7,0,8.17);
- for(let i of [-1,0,1]){
-  portal(i*5.73,0,3.14,7.2,1.5,.1,D);vano(i*5.73,9.68,2.7,4.66,1.3,0,C,i?0xb88342:G);
-  for(let k of [-1,1])column(p,i*5.73+k*2.33,0,.6,15.8,.61)
+ // El eje longitudinal va hacia el oeste. El borde izquierdo del frente
+ // continúa sobre San Martín, perpendicular a la calle 25 de Mayo.
+ const sf=temploSanFrancisco;
+ w=sf.w;
+ p=group(zonas.W,sf.a[0],0,(sf.a[1]+sf.b[1])/2,PI/2);
+ obj(0,-.025,1.73,w,.14,3.67,0xb3a28c);
+ obj(-w/2-1.72,-.025,-27.76,3.44,.14,62.63,0xb3a28c);
+ const templo=p,celeste=0x77a7c6,marfil=0xffedce,rosa=0xd48e78,ocre=0xf4ce88;
+ pared(10.2,celeste,59);
+ pared(15.95,celeste,6.5);
+ pared(13.37,0x89adc0,57,-1,8.25);
+ const aroSF=new T.TorusGeometry(.48,.022,6,28);
+ function molduraSF(y,a,z=0,x=0){
+  for(const [dy,l,d,c] of [[-.51,.16,.23,rosa],[-.27,.32,.24,celeste],[-.08,.1,.31,rosa],[.07,.19,.44,rosa],[.19,.08,.51,L]])
+   faja(y+dy,c,l,d,z,a,x)
  }
- for(let y of [8.43,16])cornisa(y,C,.39);
- vano(0,17.5,2.33,4.5,1.13);cornisa(22.73,C,.16,8.5);
- for(let s of [-1,1]){column(p,s*3.28,16.19,.51,6.1,.73);cross(p,s*3.3,24,.56)}
- obj(0,23,.1,8.4,2.93,.39,C,fronton);cross(p,0,26.66,.19);dome(p,0,17,-24,5.3,L);
- p=group(zonas.W,-81.42,0,-107,PI/2);w=49;h=15.99;pared(h,0xcb934c,5);cornisa(h);serie(7,w,x=>{pil(x-3.3,.1,h,.69);vano(x,2,4.89,11,2.45,0,C,0xc7904a,0)});
+ function arcoSF(x,y,z,r,base,c){
+  hueco(x,y,2*r,base-y+r,c,r,z+.07);
+  for(const lado of [-1,1]){
+   obj(x+lado*(r+.095),(y+base)/2,z+.15,.21,base-y,.32,marfil);
+   obj(x+lado*(r+.095),base,z+.21,.36,.17,.42,L)
+  }
+  for(let j=0;j<19;j++){
+   const t=(j-9)*PI/19;
+   obj(x+(r+.09)*Math.sin(t),base+(r+.09)*Math.cos(t),z+.17,(r+.11)*.171,.21,.36,marfil,cube,-t)
+  }
+  obj(x,base+r+.13,z+.31,.29,.4,.29,ocre)
+ }
+ function columnaSF(x,y,z,l,r){
+  obj(x,y+l/2,z,r,l,r,marfil,round);
+  for(const [h,a,d] of [[.13,1.5,.26],[.34,1.18,.15],[l-.56,1.2,.14],[l-.28,1.46,.42],[l-.035,1.7,.14]])
+   obj(x,y+h,z,r*a,d,r*a,marfil,h===.34||h===l-.56?round:cube);
+  for(let j=-1;j<=1;j++)flor(x+j*r*.44,y+l-.28,z+r*.74,r*.16,L)
+ }
+ function pinaculoSF(x,y,z){
+  for(const [h,a,l] of [[.16,.62,.34],[.47,.4,.36],[.72,.53,.18],[1.57,.71,.14],[1.78,.34,.33]])
+   obj(x,y+h,z,a,l,a,marfil,round);
+  obj(x,y+1.16,z,.63,.85,.63,marfil,ball);
+  obj(x,y+2.11,z,.36,.52,.36,ocre,cone)
+ }
+ for(const x of [-6.48,0,6.48]){
+  arcoSF(x,.22,0,1.82,4.96,D);
+  rayos(x,4.95,.26,1.75,H);
+  reja(x,.21,.32,3.64,4.71,0x353337,19);
+  for(let i=-3;i<=3;i++)obj(x+i*.48,4.18,.38,.44,.77,.06,M,aroSF);
+  arcoSF(x,8.62,0,1.92,12.39,celeste);
+  if(x)balaustres(x,8.44,.58,3.75,marfil);
+  else for(const lado of [-1,1])balaustres(lado*1.49,8.44,.58,1.06,marfil)
+ }
+ for(const y of [8.21,15.87])molduraSF(y,w+.18,.19);
+ for(const lado of [-1,1]){
+  for(const t of [3.31,9.48]){
+   const x=t*lado;
+   for(const [y,l] of [[.15,7.4],[9.24,5.97]]){
+    obj(x,y-.43,.39,1.51,.95,1.14,celeste);
+    for(const j of [-1,1])columnaSF(x+j*.45,y,.71,l,.51)
+   }
+   for(const y of [8.21,15.87])molduraSF(y,1.92,.85,x)
+  }
+  balaustres(lado*6.54,16.18,.08,4.86,marfil);
+  pinaculoSF(lado*9.45,16.11,.17)
+ }
+ // Hornacina, figura de hábito y escudo en relieve.
+ arcoSF(0,8.54,.16,.76,10.31,0x405467);
+ obj(0,8.64,.61,1.33,.22,.96,L);
+ obj(0,9.49,.6,.96,1.72,.63,marfil,new T.CylinderGeometry(.22,.5,1,12));
+ obj(0,10.44,.61,.49,.59,.5,L,ball);
+ obj(0,10.43,.73,.33,.42,.39,marfil,ball);
+ obj(0,9.62,.62,.72,.08,.59,L,round);
+ for(const j of [-1,0,1])obj(j*.17,9.18,.89,.09,.78,.13,C,cone,j*.08);
+ for(const s of [-1,1])obj(s*.27,9.96,.79,.22,.73,.23,C,round,s*.49);
+ medalla(0,12.47,.23,1.71,2.17,marfil);
+ flor(0,12.54,.38,.37,L);
+ // Campanario central. El perfil superior sigue las curvas del remate.
+ obj(0,18.93,-2.79,7.74,6.08,5.56,celeste);
+ arcoSF(0,16.26,0,1.37,19.35,0x23242a);
+ obj(0,19.42,.28,2.8,.19,.32,0x433831);
+ const campana=new T.LatheGeometry([[.02,.62],[.33,.57],[.45,.34],[.49,-.18],[.64,-.46],[.76,-.55],[.76,-.65],[.61,-.61],[.38,.07]].map(q=>new T.Vector2(...q)),24);
+ obj(0,18.6,.35,1,1,1,0x64543b,campana);
+ obj(0,17.98,.39,.19,.37,.19,M,ball);
+ obj(0,17.01,.39,.037,1.83,.04,F);
+ for(const s of [-1,1]){
+  for(const x of [2.65,3.51])columnaSF(s*x,16.5,.48,4.9,.43);
+  pinaculoSF(s*3.42,22.16,.17)
+ }
+ molduraSF(21.95,8.13,.31);
+ const perfilSF=new T.Shape();
+ perfilSF.moveTo(-3.53,0);
+ perfilSF.bezierCurveTo(-2.63,.47,-2.86,1.88,-1.7,1.97);
+ perfilSF.bezierCurveTo(-1.96,2.85,-.6,2.14,-.52,3.08);
+ perfilSF.lineTo(.52,3.08);
+ perfilSF.bezierCurveTo(.6,2.14,1.96,2.85,1.7,1.97);
+ perfilSF.bezierCurveTo(2.86,1.88,2.63,.47,3.53,0);
+ perfilSF.closePath();
+ obj(0,22.03,-.55,1,1,1,celeste,new T.ExtrudeGeometry(perfilSF,{depth:.86,bevelThickness:.06,bevelSize:.07,bevelSegments:2}));
+ for(let i=0;i<4;i++)obj(Math.cos(i*PI/2)*.36,23.32+Math.sin(i*PI/2)*.42,.42,.82,.91,.13,marfil,aroSF);
+ pinaculoSF(0,25.05,0);cross(p,0,28,0);
+ for(let i=0;i<3;i++)obj(0,.05+i*.09,1.68-i*.47,w+.28,.12,.56,L);
+ // Lateral sur, nave alta, crucero y tambor de la cúpula.
+ p=group(templo,-w/2,0,0,-PI/2);
+ // En la esquina se ve también el arco sur del campanario.
+ arcoSF(-2.82,16.29,-6.32,1.29,19.36,0x38393f);
+ molduraSF(21.95,5.67,-6.23,-2.78);
+ for(const x of [-.39,-5.21])pil(x,16.23,5.23,.42,-6.27,marfil);
+ molduraSF(10.19,59,0,-29.5);
+ molduraSF(15.87,6.5,.1,-3.25);
+ arcoSF(-3.25,.2,0,1.56,4.93,D);
+ reja(-3.25,.18,.34,3.09,4.83,F);
+ arcoSF(-3.25,8.62,0,1.68,12.52,celeste);
+ molduraSF(8.21,6.5,.12,-3.25);
+ for(const x of [-.44,-6.14,-12,-18,-24,-30,-36,-46,-52,-58.56]){
+  pil(x,.14,9.51,.51,0,ocre);
+  if(x>=-6.14)pil(x,10.36,4.94,.46,0,marfil)
+ }
+ for(const x of [-9,-15,-21,-27,-33,-49,-55]){
+  vano(x,6.38,1.24,2.52,.62,0,marfil,G,1);
+  vano(x,10.73,1.58,2.02,.78,-w/2+4.125,marfil,G,1)
+ }
+ obj(-41,7.13,-4.68,10,14.26,10,celeste);
+ molduraSF(14.26,10,.31,-41);
+ arcoSF(-41,.1,.34,1.56,4.63,0x51382b);
+ p=group(templo,0,0,-41);
+ obj(0,16,0,9.62,6.1,9.62,celeste,disco);
+ for(const y of [14.2,18.61,19.01])obj(0,y,0,10.12,.29,10.12,ocre,disco);
+ for(let i=0;i<12;i++){
+  const tambor=p;
+  p=group(tambor,0,0,0,i*PI/6);
+  vano(0,14.87,1.08,2.99,.52,4.8,marfil,G,1);
+  pil(1.16,14.48,3.85,.32,4.57,ocre);
+  p=tambor
+ }
+ const gajos=new T.SphereGeometry(4.9,4,18,0,PI/16,0,PI/2);
+ for(let j=0;j<32;j++)obj(0,19.1,0,1,1.04,1,j%2?0x4774a2:marfil,gajos).rotation.y=j*PI/16;
+ obj(0,24.8,0,1.73,2.61,1.73,L,round);
+ for(const y of [24.1,26.12])obj(0,y,0,2.27,.27,2.27,marfil,round);
+ obj(0,26.38,0,2,1.77,2,ocre,ball);
+ cross(p,0,28.06,0);
  // Las capas independientes permiten revisar cada vereda.
  const grupos={};for(let s in zonas)grupos[s]=batch(zonas[s]);
  return grupos

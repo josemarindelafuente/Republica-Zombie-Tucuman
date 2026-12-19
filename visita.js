@@ -2,6 +2,7 @@
 const recorrido=['N','E','S','W','A','B','C','D'];
 let visor=false,actualVista=0,anterior=null;
 const fotos=recorrido.flatMap(s=>[{s,n:'Vista de la cuadra'},...frentes.filter(f=>f.s===s)]);
+fotos.splice(fotos.findIndex(f=>f.k==='gobierno')+1,0,temploSanFrancisco);
 for(let [i,f] of fotos.entries()){
  let opt=document.createElement('option');opt.value=i;opt.textContent=f.n;
  if(!f.a){let g=document.createElement('optgroup');g.label=calles[f.s];$('elegir').append(g)}
@@ -16,7 +17,7 @@ function vista(i){
  let d=Math.max((an+8)/cam.aspect,alto*1.25+4)*(f.a?1.01:.92);
  let centro=new V((x+u)/2,alto*.45,(z+v)/2),dir=new V(z-v,0,u-x).normalize();
  if('SWAC'.includes(s))dir.negate();
- if(f.k==='gobierno')centro.addScaledVector(dir,-10);
+ if(f.k==='gobierno'){centro.addScaledVector(dir,-10);centro.y=13.45;d=Math.max(d,54)}
  $('street').href=f.sv||zona[Math.floor(zona.length/2)].sv;
  $('pie').hidden=!f.a;
  const pie=f.a&&$('pie').getAttribute('aria-pressed')==='true';
@@ -25,12 +26,18 @@ function vista(i){
   d=Math.max(8.25,Math.min(17,(an+3)/cam.aspect));
   centro.y=Math.min(5.7,alto*.5,d*.32);
  }
+ if(f===temploSanFrancisco&&!pie){
+  centro.x-=6;centro.y=13.3;
+  dir.set(.84,0,.543).normalize();
+  d=Math.max(d,47)
+ }
  cam.position.copy(centro).addScaledVector(dir,d);cam.position.y=pie?1.72:alto*.34+1.5;
  cam.lookAt(centro);sky.position.copy(cam.position);
  for(let k in ciudad)ciudad[k].visible=k==s||s==='A'&&k==='S'||s==='S'&&k==='A';
  $('elegir').value=actualVista;
  $('via').textContent=calles[s];
  $('detalle').textContent=f.a?'Frente parcelario ≈ '+f.w.toFixed(1).replace('.',',')+' m   ·   Altura de referencia ≈ '+String(f.h).replace('.',',')+' m   ·   Padrón '+f.id:zona.length+' frentes   ·   '+(an.toFixed(1).replace('.',','))+' m entre extremos';
+ if(f===temploSanFrancisco)$('detalle').textContent='25 de Mayo y San Martín · Frente este · Dimensiones estimadas';
  $('pos').textContent=String(actualVista+1).padStart(2,'0')+' / '+fotos.length;
  renderer.render(scene,cam);mapas.visor(f);
  $('cotas').replaceChildren();
