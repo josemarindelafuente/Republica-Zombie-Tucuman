@@ -156,6 +156,47 @@ sign(root,75.5,4.1,81,7.7,1.18,'CONGRESO   ↑', '#164743').rotation.y=PI;
 for(let x of [71.5,79.5])b(root,x,2,81,.14,4.3,.14,iron)
 let flames=[];
 // Unidades de emergencias estacionadas. El frente apunta al eje X negativo.
+const balizas=[];
+const haloBaliza=texture(96,96,c=>{
+ const g=c.createRadialGradient(48,48,0,48,48,48);
+ g.addColorStop(0,'white');g.addColorStop(.24,'rgba(255,255,255,.36)');
+ g.addColorStop(1,'rgba(255,255,255,0)');
+ c.fillStyle=g;c.fillRect(0,0,96,96)
+});
+function instalarBalizas(x,z,a){
+ // Fuera de root para que el agrupado estático no congele las luces.
+ const techo=group(scene,x,0,z,a);
+ const luz=new T.PointLight(0xffffff,0,14,2);
+ techo.add(luz);
+ const focos=[-1,1].map(lado=>{
+  const color=new T.Color(lado<0?0xff1424:0x146bff);
+  const lente=new T.Mesh(cube,new T.MeshBasicMaterial({color}));
+  lente.position.set(-1.18,2.99,lado*.45);
+  lente.scale.set(.32,.17,.85);
+  const halo=new T.Sprite(new T.SpriteMaterial({map:haloBaliza,color,blending:T.AdditiveBlending,depthWrite:false}));
+  halo.position.set(-1.18,3.1,lado*.74);
+  halo.scale.setScalar(2.3);
+  techo.add(lente,halo);
+  return {lado,color,lente,halo}
+ });
+ balizas.push({luz,focos})
+}
+function actualizarBalizas(t){
+ balizas.forEach(({luz,focos},i)=>{
+  const fase=(t+i*.37)%1.4;
+  const activo=fase<.7?0:1;
+  const pulso=Math.pow(Math.sin(PI*(fase%.7)/.7),2);
+  const foco=focos[activo];
+  luz.position.set(-1.18,3.22,foco.lado*1.14);
+  luz.color.copy(foco.color);
+  luz.intensity=125*pulso;
+  for(const f of focos){
+   const brillo=f===foco?pulso:0;
+   f.lente.material.color.copy(f.color).multiplyScalar(.26+brillo*1.6).addScalar(.32*brillo);
+   f.halo.material.opacity=brillo*.9
+  }
+ })
+}
 function ambulancias(){
  const blanco=0xf4f5f3,goma=0x181b20,vidrio=0x22384a,franja=0xf34c0b,metal=0xb4bdc2;
  const plano=new T.PlaneGeometry();
@@ -194,7 +235,7 @@ function ambulancias(){
   b(p,0,0,0,1,1,1,vidrio,ventana);
   b(p,-1.972,2.105,0,.055,1.22,1.87,vidrio,cube,-.607);
   b(p,-1.18,2.86,0,.34,.12,1.79,goma);
-  b(p,-1.18,2.98,0,.3,.14,1.74,0x148e83);
+  instalarBalizas(x,z,a);
   b(p,0,.65,0,6.16,.32,2.06,goma);
   b(p,-3.025,1.04,0,.09,.49,1.12,goma);
   for(let j=0;j<3;j++)b(p,-3.08,.91+j*.12,0,.025,.028,1.03,metal);
@@ -582,6 +623,7 @@ function actualizarPortales(p,dx,dz){
 let embers=new T.InstancedMesh(ball,bright,flames.length*52);embers.frustumCulled=false;scene.add(embers);
 let dummy=new T.Object3D();
 function fireFX(time){
+ actualizarBalizas(time);
  flames.forEach(([x,z],j)=>{for(let i=0;i<52;i++){
  let t=(time*(i<26?.71:.093)+i*.618)%1,a=i<26?1-t:1+t*5;
  dummy.position.set(x+Math.cos(i*37)*a+t*(i<26?0:6),1+t*(i<26?3.7:23),z+Math.sin(i*17)*a*.6);dummy.scale.set(a,a*1.8,a);dummy.rotation.z=i+time;dummy.updateMatrix();
