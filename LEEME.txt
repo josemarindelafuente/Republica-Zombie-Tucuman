@@ -3,7 +3,7 @@ República Zombie - Con lechuga, tomate y mucho picante • Plaza Independencia 
 JUGAR
 Abrí index.html después de extraer el ZIP. También se puede abrir directamente Republica-Zombie.html, la versión autónoma. Chrome o Edge para PC con WebGL, teclado y mouse. No necesita Internet.
 
-WASD para moverte, mouse para apuntar, clic izquierdo para disparar, Shift para correr, barra espaciadora para saltar, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hasta la Casa Histórica. Cruzá el portal del tercer patio para ganar. El arco permanece apagado hasta la última baja de la tercera oleada. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
+WASD para moverte, mouse para apuntar, clic izquierdo para disparar, mantener clic derecho para apuntar (menor sensibilidad), críticos dorados en la cabeza (daño triple), vibración ajustable en el menú, Shift para correr, barra espaciadora para saltar, R para recargar energía y Esc para pausar. Superá tres oleadas y seguí la flecha por Congreso hasta la Casa Histórica. Cruzá el portal del tercer patio para ganar. El arco permanece apagado hasta la última baja de la tercera oleada. Las restantes siete salidas de la plaza quedan cerradas. Hay dos cortes laterales en Crisóstomo Álvarez que mantienen el recorrido peatonal dentro del escenario.
 
 La energía de cada zombi aparece sobre su cabeza después del primer impacto que sobrevive. Los zombis comunes se desarman al caer y dicen una frase al azar. La voz sintética en español viene incluida y funciona sin conexión.
 
