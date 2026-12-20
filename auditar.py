@@ -21,15 +21,17 @@ with sync_playwright() as pw:
  for(let a of [[81,70],[-81,70],[81,-70],[-81,-70],[-70,-81],[70,-81],[-70,81],[76,81]])out.push(free(...a));
  flow(pos);out.push(nav[idx(76,292)]);
  const original=audioJuego.frase;
- let ultima=null,frases=0;
- audioJuego.frase=texto=>{
+ let ultima=null,frases=0,distanciaEsperada;
+ audioJuego.frase=(texto,distancia)=>{
+  if(distancia!==distanciaEsperada)throw Error('Distancia incorrecta de la voz');
   if(!Object.hasOwn(vocesZombie,texto)||texto===ultima)throw Error('Frase desconocida o repetida');
   ultima=texto;frases++;
-  return original(texto)
+  return original(texto,distancia)
  };
  for(let i=0;i<3;i++){
   for(const m of [...mobs]){
    const antes=frases;
+   distanciaEsperada=Math.hypot(pos.x-m.p.position.x,pos.z-m.p.position.z);
    daniarZombie(m,10,true);
    if(frases!==antes+Number(m.tipo.hablaAlMorir))throw Error('Voz incorrecta para el tipo de zombi');
    if(m.tipo.hablaAlMorir&&(subtituloZombie.hidden||subtituloZombie.textContent!==ultima))throw Error('Subtítulo incorrecto')

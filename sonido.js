@@ -125,12 +125,14 @@ const audioJuego=(()=>{
   master.gain.setValueAtTime(opciones.silencio?0:opciones.volumen/100,ctx.currentTime)
  }
  function pausa(){activo=false;if(ctx)nivel(master,0);cortarFrase();cortarRisa()}
- async function frase(texto){
+ async function frase(texto,distancia=0){
   if(!activo||opciones.silencio||opciones.volumen<=0)return;
   cortarFrase();
   const intento=intentoFrase,clip=await clipsZombie.get(texto);
   if(!clip||intento!==intentoFrase)return;
-  const linea=ctx.createBufferSource(),nivelVoz=ganancia(fx,1);
+  // Volumen pleno hasta 2 m, la mitad a 8 m y un cuarto a 20 m.
+  const volumen=1/(1+Math.max(0,distancia-2)/6);
+  const linea=ctx.createBufferSource(),nivelVoz=ganancia(fx,volumen);
   linea.buffer=clip;linea.playbackRate.value=.96+azar()*.08;
   linea.connect(nivelVoz);
   linea.onended=()=>{if(fraseEnCurso?.linea===linea)fraseEnCurso=null};

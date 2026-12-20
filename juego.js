@@ -682,7 +682,8 @@ function animarMuerte(m,direccion){
  if(!m.tipo.hablaAlMorir)return;
  const frase=elegirFraseZombie();
  subtituloZombie.textContent=frase;subtituloZombie.hidden=false;tiempoFrase=2;
- audioJuego.frase(frase)
+ const distancia=Math.hypot(m.p.position.x-cam.position.x,m.p.position.z-cam.position.z);
+ audioJuego.frase(frase,distancia)
 }
 function retirarRestos(muerte){
  for(const pieza of muerte.piezas)restosZombie.remove(pieza.pivote);
