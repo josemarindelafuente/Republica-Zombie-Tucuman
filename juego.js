@@ -48,12 +48,13 @@ function block(x,z,w,d,altura=Infinity){
  blocks.push(caja);
  if(Number.isFinite(altura))obstaculosBajos.push(caja)
 }
+const suelosDisparo=[];
 function ground(x,z,w,d,y,col,tile){
  let t=texture(512,512,(c,W,H)=>{c.fillStyle=col;c.fillRect(0,0,W,H);for(let i=0;i<28000;i++){c.fillStyle=rand()<.5?'#00000019':'#ffeedd12';c.fillRect(rand()*512,rand()*512,rand()*6,rand()*5)}
  if(tile){c.strokeStyle='#27171766';for(let i=0;i<512;i+=64)for(let j=0;j<512;j+=128)c.strokeRect(j+(i%128?0:-64),i,128,64)}
  for(let i=0;i<7;i++){c.beginPath();let x=rand()*512,y=rand()*512;c.moveTo(x,y);for(let j=0;j<16;j++)c.lineTo(x+=rand()*12-4,y+=rand()*16-6);c.strokeStyle='#140e0e60';c.stroke()}});
  t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/8,d/8);t.anisotropy=4;
- let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:t}));o.receiveShadow=true;o.rotation.x=-PI/2;o.position.set(x,y,z);scene.add(o)
+ let o=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({map:t}));o.receiveShadow=true;o.rotation.x=-PI/2;o.position.set(x,y,z);scene.add(o);o.updateMatrixWorld();suelosDisparo.push(o)
 }
 ground(0,95,520,580,-.07,'#514d49');ground(77,149,21,144,0,'#b89880',true);ground(79,273,19,74,0,'#b89880',true);
 function column(p,x,y,z,h,w=.8){
@@ -910,7 +911,7 @@ for(let s of [-1,1])for(let i=0;i<5;i++)part(modeloPulso,.131*s,.04,.18-i*.078,.
 part(modeloPulso,-.141,-.114,-.13,.19,.2,.31,0x322820,ball);part(modeloPulso,-.241,-.21,.12,.21,.21,.6,0x433e34).rotation.y=-.35;
 const armas=[
  {id:'pulso',nombre:'Pulso',modelo:modeloPulso,carga:24,intervalo:.145,color:0x8eeeff,boca:[0,.03,-.65],ancho:.035,duracion:.075,radioVisual:0},
- {id:'rifle',nombre:'Rifle de campo',modelo:modelosMejora.rifle,carga:12,intervalo:.29,color:0xffdc76,boca:[0,.055,-.83],ancho:.018,duracion:.065,radioVisual:0},
+ {id:'rifle',nombre:'Sniper',modelo:modelosMejora.rifle,carga:12,intervalo:.29,color:0xffdc76,boca:[0,.055,-.83],ancho:.018,duracion:.065,radioVisual:0},
  {id:'prisma',nombre:'Prisma de Ají',modelo:modelosMejora.prisma,carga:18,intervalo:.145,color:0xd87dff,boca:[0,.10,-.65],ancho:.052,duracion:.15,radioVisual:0},
  {id:'volcan',nombre:'Volcán de Picante',modelo:modelosMejora.volcan,carga:8,intervalo:.42,color:0xff813f,boca:[0,.05,-.75],ancho:.13,duracion:.24,radioVisual:2.7}
 ];
@@ -1161,6 +1162,16 @@ function equipar(arma){
  });
  limpiarEfectos()
 }
+const rotuloMilanesa=new T.SpriteMaterial({
+ map:texture(256,80,c=>{
+  c.fillStyle='#192821';c.strokeStyle='#ffd778';c.lineWidth=5;
+  c.beginPath();c.roundRect(4,4,248,57,14);c.fill();c.stroke();
+  c.beginPath();c.moveTo(118,62);c.lineTo(138,62);c.lineTo(128,76);c.closePath();
+  c.fillStyle='#ffd778';c.fill();
+  c.fillStyle='#fff4ce';c.font='bold 36px sans-serif';c.textAlign='center';
+  c.fillText('MILANESA',128,45)
+ }),transparent:true,depthWrite:false
+});
 function distribuirMilanesas(origen){
  flow(origen);
  // Una por sector para que el azar no concentre las tres en la misma esquina.
@@ -1170,13 +1181,15 @@ function distribuirMilanesas(origen){
    for(let x=-52;x<=52;x+=2){
     if(Math.hypot(x-origen.x,z-origen.z)<9||nav[idx(x,z)]<0||!free(x,z,2.2))continue;
     if(milanesas.some(({base})=>Math.hypot(x-base.position.x,z-base.position.z)<16))continue;
-    lugares.push([x,z])
+    if(plazaIndependencia.margenVerde(x,z)<=-.8)lugares.push([x,z])
    }
   }
   const [x,z]=lugares[Math.floor(Math.random()*lugares.length)];
   const base=group(premiosMilanesa,x,0,z);
   const modelo=plantillaMilanesa.clone();
-  base.add(modelo);
+  modelo.scale.setScalar(1.18);modelo.position.y=1.28;base.add(modelo);
+  const rotulo=new T.Sprite(rotuloMilanesa);
+  rotulo.position.y=2.22;rotulo.scale.set(2.16,.675,1);base.add(rotulo);
   const aro=new T.Mesh(aroMilanesa,materialAroMilanesa);
   aro.rotation.x=-PI/2;aro.position.y=.06;base.add(aro);
   milanesas.push({base,modelo,aro,arma:armas[indice+1],fase:Math.random()*2*PI})
@@ -1186,7 +1199,7 @@ function actualizarMilanesas(posicion,dt){
  if(tiempoMejora>0&&(tiempoMejora-=dt)<=0)cartelMejora.hidden=true;
  for(let i=milanesas.length-1;i>=0;i--){
   const {base,modelo,aro,arma,fase}=milanesas[i];
-  modelo.position.y=.93+Math.sin(clock*2.9+fase)*.10;
+  modelo.position.y=1.28+Math.sin(clock*2.9+fase)*.10;
   modelo.rotation.y=clock*.8+fase;
   aro.scale.setScalar(1.12+.11*Math.sin(clock*4+fase));
   if(Math.hypot(posicion.x-base.position.x,posicion.z-base.position.z)>1.34)continue;
@@ -1319,7 +1332,7 @@ $('play').onclick=()=>{
 document.onpointerlockchange=()=>{if(!document.pointerLockElement&&mode=='run')menu('pause')};
 const perfilesTiro={
  pulso:{golpe:.085,retorno:16,zoom:52},
- rifle:{golpe:.155,retorno:12,zoom:37},
+ rifle:{golpe:.155,retorno:12,zoom:19},
  prisma:{golpe:.06,retorno:19,zoom:49},
  volcan:{golpe:.21,retorno:9,zoom:56}
 };
@@ -1329,7 +1342,7 @@ vibracion.oninput=()=>$('valorSacudida').textContent=vibracion.value+'%';
 function campoVisual(fov){
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
 }
-function soltarTiro(){apuntando=firing=false}
+function soltarTiro(){$("hud").classList.remove("conMira");apuntando=firing=false}
 addEventListener('blur',soltarTiro);
 renderer.domElement.oncontextmenu=e=>e.preventDefault();
 onmousemove=e=>{if(mode=='run'){const sensibilidad=.0021*cam.fov/70;yaw-=e.movementX*sensibilidad;pitch=T.MathUtils.clamp(pitch-e.movementY*sensibilidad,-1.35,1.35)}};
@@ -1369,7 +1382,7 @@ onmouseup=e=>{
 };
 onblur=()=>{if(mode=='run')menu('pause')};
 function charge(){reload=1.15;audioJuego.recarga()}
-const alcanceDisparo=20; // Metros desde la cámara hasta el punto de impacto.
+const alcanceDisparo=50; // Metros desde la cámara hasta el punto de impacto.
 const ray=new T.Raycaster();
 ray.far=alcanceDisparo;
 function daniarZombie(zombi,danio,critico){
@@ -1400,25 +1413,31 @@ function daniarZombie(zombi,danio,critico){
 const superficies=[];
 function paredCercana(limite){
  if(!superficies.length){
-  entorno.updateMatrixWorld(true);
-  for(const lote of entorno.children){
-   if(lote.material.transparent&&!lote.material.depthWrite)continue;
-   const g=lote.geometry;
-   if(!g.boundingBox)g.computeBoundingBox();
-   for(let i=0;i<lote.count;i++){
-    const matriz=new T.Matrix4();
-    lote.getMatrixAt(i,matriz);matriz.premultiply(lote.matrixWorld);
-    superficies.push({lote,matriz,caja:g.boundingBox.clone().applyMatrix4(matriz)})
+  for(const capa of [entorno,...Object.values(ciudad)]){
+   capa.updateMatrixWorld(true);
+   for(const lote of capa.children){
+    if(lote.material.transparent&&!lote.material.depthWrite)continue;
+    const g=lote.geometry;
+    if(!g.boundingBox)g.computeBoundingBox();
+    for(let i=0;i<lote.count;i++){
+     const matriz=new T.Matrix4();
+     lote.getMatrixAt(i,matriz);matriz.premultiply(lote.matrixWorld);
+     superficies.push({lote,matriz,caja:g.boundingBox.clone().applyMatrix4(matriz)})
+    }
    }
   }
  }
+ const suelo=ray.intersectObjects(suelosDisparo,false)[0];
  let impacto=null;
+ if(suelo&&suelo.distance<=limite){
+  limite=suelo.distance;impacto={p:suelo.point,n:new V(0,1,0)}
+ }
  const prueba=new T.Mesh(),punto=new V();
  for(const {lote,matriz,caja} of superficies){
   if(caja.distanceToPoint(ray.ray.origin)>limite||!ray.ray.intersectBox(caja,punto))continue;
   prueba.geometry=lote.geometry;prueba.material=lote.material;prueba.matrixWorld.copy(matriz);
   const h=ray.intersectObject(prueba,false)[0];
-  if(h&&h.distance<limite){
+  if(h&&h.distance<=limite){
    limite=h.distance;
    impacto={p:h.point,n:h.face.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(matriz))}
   }
@@ -1456,6 +1475,9 @@ function animarTiro(dt){
  }
  const perfil=perfilesTiro[armaActual.id];
  enfoque+=((apuntando&&!reload?1:0)-enfoque)*(1-Math.exp(-17*dt));
+ const conMira=armaActual.id==="rifle"&&apuntando&&enfoque>.5&&!reload;
+ $("hud").classList.toggle("conMira",conMira);
+ tool.visible=!conMira;
  campoVisual(70+(perfil.zoom-70)*enfoque);
  const carga=Math.sin(PI*reload/1.15),k=patada*(1-.42*enfoque);
  tool.position.set((.29+.015*Math.cos(step*.5))*(1-enfoque),-.29+.014*Math.sin(step)*(1-enfoque)+.035*enfoque-.15*carga,-.57+.48*k-.09*enfoque);
@@ -1468,7 +1490,7 @@ function shoot(){
  let nearest=Infinity,target=null,critical=false;
  for(const grupo of [mobs,encerrados,habitantesCasa]){
   if(grupo===habitantesCasa&&cam.position.x>casaHistorica.frente+alcanceDisparo)continue;
-  if(grupo===encerrados&&cam.position.z<348.4)continue;
+
   for(const m of grupo){
    m.p.updateMatrixWorld();
    const h=ray.intersectObject(m.p,true).find(h=>!h.object.isSprite);

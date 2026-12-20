@@ -22,7 +22,7 @@ En la primera oleada aparecen 10 zombis comunes y un payaso rojo. El payaso apar
 
 En la segunda oleada aparecen 22 zombis en la Plaza Independencia. Los dos payasos azules corren más rápido que los 20 comunes y tienen 7 puntos de energía cada uno. En la tercera oleada aparecen 30 comunes y tres payasos negros de ojos rojos, más rápidos que los azules.
 
-Buscá los tres sánguches de milanesa que aparecen en distintos puntos de la plaza al comenzar cada partida. Pasá por encima para equipar el Rifle de campo, el Prisma de Ají o el Volcán de Picante. Cada sánguche trae una mejora distinta con carga completa. Durante la partida podés volver a las armas conseguidas con 1 (Pulso), 2 (Rifle de campo), 3 (Prisma de Ají) y 4 (Volcán de Picante). La rueda del mouse recorre solo las armas conseguidas, en el orden de sus teclas. Cada una conserva su carga.
+Buscá los tres sánguches de milanesa que aparecen en distintos puntos de la plaza al comenzar cada partida. Pasá por encima para equipar el Sniper, el Prisma de Ají o el Volcán de Picante. Cada sánguche trae una mejora distinta con carga completa. Durante la partida podés volver a las armas conseguidas con 1 (Pulso), 2 (Sniper), 3 (Prisma de Ají) y 4 (Volcán de Picante). La rueda del mouse recorre solo las armas conseguidas, en el orden de sus teclas. Cada una conserva su carga.
 
 ## Controles
 

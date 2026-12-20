@@ -373,7 +373,7 @@ function construirPlaza(){
    banco(10.91*Math.sin(t),z+10.91*Math.cos(t),t+PI,2.49)
   }
  }
- return {caminos,agua,reloj}
+ return {caminos,agua,reloj,margenVerde}
 }
 
 // Cartel de la esquina de San Martín, orientado hacia Casapan.

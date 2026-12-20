@@ -67,8 +67,10 @@ function construirMejoras(padre){
  part(rifle,0,.049,-.105,.122,.078,.36,acero);
  barra(rifle,[0,.055,-.27],[0,.055,-.83],.051,acero);
  part(rifle,0,-.109,-.109,.087,.106,.133,negro);
- part(rifle,0,.09,-.195,.087,.033,.046,negro);
- part(rifle,0,.091,-.784,.022,.055,.034,negro);
+ for(const z of [-.26,-.08])part(rifle,0,.116,z,.05,.07,.048,negro);
+ barra(rifle,[0,.16,.02],[0,.16,-.37],.075,negro);
+ barra(rifle,[0,.16,-.32],[0,.16,-.42],.108,acero);
+ barra(rifle,[0,.16,.018],[0,.16,.025],.068,0x477588);
  for(const z of [-.32,-.46])part(rifle,0,-.01,z,.15,.104,.021,acero);
 
  const prisma=group(padre);
