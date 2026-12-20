@@ -647,7 +647,13 @@ function crearBarrasZombie(energia){
 const barrasZombie=crearBarrasZombie(zombieComun.energia);
 const barrasPayaso=crearBarrasZombie(zombiePayaso.energia);
 const restosZombie=group(scene),muertesZombie=[];
-const frasesZombie=['Changos!!','ura!!','chúy!!','me buá morí','a pelase!!','me han cuetiao!','Mishi!','ocotudo!','puto!'];
+const frasesZombie=Object.keys(vocesZombie);
+let ultimaFraseZombie=null;
+function elegirFraseZombie(){
+ const opciones=frasesZombie.filter(frase=>frase!==ultimaFraseZombie);
+ ultimaFraseZombie=opciones[Math.floor(Math.random()*opciones.length)]??frasesZombie[0];
+ return ultimaFraseZombie
+}
 const subtituloZombie=$('fraseZombie');
 let tiempoFrase=0;
 function animarMuerte(m,direccion){
@@ -674,7 +680,7 @@ function animarMuerte(m,direccion){
  muertesZombie.push({piezas,materiales,tiempo:0});
  scene.remove(m.p);
  if(!m.tipo.hablaAlMorir)return;
- const frase=frasesZombie[Math.floor(Math.random()*frasesZombie.length)];
+ const frase=elegirFraseZombie();
  subtituloZombie.textContent=frase;subtituloZombie.hidden=false;tiempoFrase=2;
  audioJuego.frase(frase)
 }
@@ -1223,7 +1229,7 @@ function clear(){
  encerrados.length=0;
  mobs=[];
  for(const muerte of muertesZombie)retirarRestos(muerte);
- muertesZombie.length=0;tiempoFrase=0;subtituloZombie.hidden=true
+ muertesZombie.length=0;ultimaFraseZombie=null;tiempoFrase=0;subtituloZombie.hidden=true
 }
 function ubicarPayaso(origen){
  // Los puntos quedan dentro de la plaza, a distancia del jugador y en su red de paso.

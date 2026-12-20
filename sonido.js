@@ -11,7 +11,10 @@ const audioJuego=(()=>{
  function cortarFrase(){
   intentoFrase++;
   if(!fraseEnCurso)return;
-  fraseEnCurso.stop();fraseEnCurso=null
+  // Fundido breve para evitar chasquidos en bajas consecutivas.
+  const {linea,nivelVoz}=fraseEnCurso,ahora=ctx.currentTime;
+  nivelVoz.gain.setTargetAtTime(0,ahora,.009);
+  linea.stop(ahora+.045);fraseEnCurso=null
  }
  try{Object.assign(opciones,JSON.parse(localStorage.getItem('astra.audio')))}catch{}
  function nivel(n,v){n.gain.setTargetAtTime(v,ctx.currentTime,.025)}
@@ -127,11 +130,12 @@ const audioJuego=(()=>{
   cortarFrase();
   const intento=intentoFrase,clip=await clipsZombie.get(texto);
   if(!clip||intento!==intentoFrase)return;
-  const linea=ctx.createBufferSource();
-  linea.buffer=clip;linea.playbackRate.value=.85+azar()*.12;
-  linea.connect(ganancia(fx,.9));
-  linea.onended=()=>{if(fraseEnCurso===linea)fraseEnCurso=null};
-  fraseEnCurso=linea;linea.start()
+  const linea=ctx.createBufferSource(),nivelVoz=ganancia(fx,1);
+  linea.buffer=clip;linea.playbackRate.value=.96+azar()*.08;
+  linea.connect(nivelVoz);
+  linea.onended=()=>{if(fraseEnCurso?.linea===linea)fraseEnCurso=null};
+  // Dejar pasar el golpe inicial del disparo para que se entienda la primera sílaba.
+  fraseEnCurso={linea,nivelVoz};linea.start(ctx.currentTime+.065)
  }
  // Envolventes programadas en el reloj de audio y variaciones independientes de la simulación.
  function emitir(tipo,f,fin,dur,v,pos=0,ret=0,ataque=.003,bus=fx,q=.8){

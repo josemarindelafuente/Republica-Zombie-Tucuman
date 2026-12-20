@@ -20,16 +20,29 @@ with sync_playwright() as pw:
  for(let f of frentes){if(Math.abs(f.w-Math.hypot(f.b[0]-f.a[0],f.b[1]-f.a[1]))>.00501)throw Error(f.id)}
  for(let a of [[81,70],[-81,70],[81,-70],[-81,-70],[-70,-81],[70,-81],[-70,81],[76,81]])out.push(free(...a));
  flow(pos);out.push(nav[idx(76,292)]);
+ const original=audioJuego.frase;
+ let ultima=null,frases=0;
+ audioJuego.frase=texto=>{
+  if(!Object.hasOwn(vocesZombie,texto)||texto===ultima)throw Error('Frase desconocida o repetida');
+  ultima=texto;frases++;
+  return original(texto)
+ };
  for(let i=0;i<3;i++){
-  for(const m of [...mobs])daniarZombie(m,10,true);
+  for(const m of [...mobs]){
+   const antes=frases;
+   daniarZombie(m,10,true);
+   if(frases!==antes+Number(m.tipo.hablaAlMorir))throw Error('Voz incorrecta para el tipo de zombi');
+   if(m.tipo.hablaAlMorir&&(subtituloZombie.hidden||subtituloZombie.textContent!==ultima))throw Error('Subtítulo incorrecto')
+  }
   out.push([wave,kills,mobs.length]);if(delay>0)for(let u=0;u<62;u++)update(.05)
  }
+ audioJuego.frase=original;
  pos.set(76,1.77,69);yaw=PI;keys={KeyW:true,ShiftLeft:true};
  for(let j=0;j<500&&mode=='run'&&pos.z<casaHistorica.eje-.22;j++)update(.05);
  if(mode!=='run'||Math.abs(pos.z-casaHistorica.eje)>.24)throw Error('Acceso a la Casa');
  yaw=PI/2;
  for(let j=0;j<210&&mode=='run';j++)update(.05);
- if(pos.x>-9)throw Error('No llegó al mástil');
+ if(!enUmbral(pos.x-salidaFinal.position.x,pos.z-casaHistorica.eje))throw Error('No llegó al portal de salida');
  out.push([pos.x,pos.z,mode]);return out;
  }''')
  print(points,errors)
