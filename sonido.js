@@ -108,13 +108,18 @@ const audioJuego=(()=>{
    nota(n+12,t,d,.045,'sine',.2)
   }
  }
+ function reanudar(){
+  if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})
+ }
  function play(){
   if(musica){musica.disconnect();musica=null}
   if(!ctx){
    if(!window.AudioContext)return;
    try{iniciar()}catch(e){ctx=null;console.warn('Audio no disponible',e);return}
   }
-  ctx.resume().catch(()=>{});activo=true;mezclar()
+  reanudar();activo=true;mezclar();
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setValueAtTime(opciones.silencio?0:opciones.volumen/100,ctx.currentTime)
  }
  function pausa(){activo=false;if(ctx)nivel(master,0);cortarFrase();cortarRisa()}
  async function frase(texto){
@@ -141,31 +146,30 @@ const audioJuego=(()=>{
   g.gain.exponentialRampToValueAtTime(.00001,t+dur);
   nodo.connect(g);if(esRuido)s.start(t,azar()*4);else s.start(t);s.stop(t+dur+.01)
  }
+ // Ataque seco, cuerpo de banda ancha y golpe grave de cada arma.
+ const timbres={
+  pulso:{ataque:3800,cuerpo:1050,grave:145,cola:.19},
+  rifle:{ataque:5600,cuerpo:1800,grave:168,cola:.32},
+  prisma:{ataque:4450,cuerpo:1360,grave:126,cola:.15},
+  volcan:{ataque:2850,cuerpo:810,grave:104,cola:.45}
+ };
  function disparo(arma='pulso'){
+  if(!activo||!ctx||opciones.silencio||opciones.volumen<=0)return;
+  const {ataque,cuerpo,grave,cola}=timbres[arma]||timbres.pulso;
+  const r=.96+azar()*.08;
+  emitir('ruido',ataque*r,2100,.034,.98,0,0,.001,fx,.62);
+  emitir('ruido',cuerpo*r,240,cola,.95,0,.002,.002,fx,.55);
+  emitir('sine',grave*r,44,cola*.85,.56,0,.003,.004);
   if(arma==='rifle'){
-   emitir('ruido',4900,580,.095,.78,.12);
-   emitir('triangle',145,47,.13,.47,.08);
-   return
+   emitir('ruido',2850,670,.17,.42,-.28,.065);
+   emitir('ruido',1720,410,.19,.26,.33,.113)
+  }else if(arma==='prisma'){
+   emitir('ruido',3300,930,.072,.64,.14,.021);
+   emitir('triangle',780,290,.085,.12,-.12,.012)
+  }else if(arma==='volcan'){
+   emitir('ruido',1250,140,.39,.73,-.13,.032,.006);
+   emitir('ruido',740,110,.31,.41,.24,.092)
   }
-  if(arma==='prisma'){
-   emitir('triangle',2200,545,.19,.41,-.19);emitir('sine',1820,380,.21,.52,.22);
-   emitir('ruido',5400,680,.18,.5,.18);emitir('sine',145,55,.24,.36);
-   return
-  }
-  if(arma==='volcan'){
-   emitir('ruido',3030,110,.53,.85,.1);
-   emitir('sine',109,31,.65,.89,0,0,.015);
-   emitir('triangle',450,38,.37,.34,-.1,.035);
-   emitir('ruido',1450,155,.64,.49,.25,.08,.025);
-   return
-  }
-  let r=.93+azar()*.14;
-  emitir('ruido',5200*r,1200,.115,.56,.12);
-  emitir('ruido',760*r,115,.51,.86,.02,.004);
-  emitir('sine',178*r,42,.43,.47,0,0,.005);
-  emitir('triangle',1210*r,106,.21,.19,.09,.002);
-  emitir('sine',2390*r,462,.119,.062,-.08,.006);
-  emitir('ruido',2200,550,.22,.24,.3,.071)
  }
  function teletransporte(){
   emitir('ruido',330,3800,.48,.35,0,0,.08);
@@ -285,5 +289,5 @@ const audioJuego=(()=>{
    latido=.62+health*.006;for(let t of [0,.16])emitir('sine',78,43,.24,.155,0,t,.015)
   }
  }
- return {play,pausa,victoria,disparo,mejora,teletransporte,impacto,recarga,listo,aperturaPortal,oleada,herida,entorno,frase}
+ return {play,reanudar,pausa,victoria,disparo,mejora,teletransporte,impacto,recarga,listo,aperturaPortal,oleada,herida,entorno,frase}
 })();

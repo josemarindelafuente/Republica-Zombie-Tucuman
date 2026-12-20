@@ -922,7 +922,7 @@ let flash=part(tool,0,.03,-.65,.27,.27,.48,0x75eaff,ball,0,true);tool.visible=fa
 flash.material=flash.material.clone();
 
 
-let mode='start',yaw=0,pitch=0,keys={},health,energy,wave,kills,delay,cd,reload,hit,ouch,firing=false,clock=0,step=0;
+let mode='start',yaw=0,pitch=0,keys={},health,energy,wave,kills,delay,cd,reload,hit,ouch,firing=false,tiroPendiente=false,clock=0,step=0;
 const alturaSalto=1.15,duracionSalto=.68;
 const gravedadSalto=8*alturaSalto/duracionSalto**2,impulsoSalto=4*alturaSalto/duracionSalto;
 let alturaPies=0,velocidadVertical=0,apoyado=true;
@@ -1342,7 +1342,7 @@ vibracion.oninput=()=>$('valorSacudida').textContent=vibracion.value+'%';
 function campoVisual(fov){
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
 }
-function soltarTiro(){$("hud").classList.remove("conMira");apuntando=firing=false}
+function soltarTiro(){$("hud").classList.remove("conMira");apuntando=firing=tiroPendiente=false}
 addEventListener('blur',soltarTiro);
 renderer.domElement.oncontextmenu=e=>e.preventDefault();
 onmousemove=e=>{if(mode=='run'){const sensibilidad=.0021*cam.fov/70;yaw-=e.movementX*sensibilidad;pitch=T.MathUtils.clamp(pitch-e.movementY*sensibilidad,-1.35,1.35)}};
@@ -1373,7 +1373,11 @@ window.addEventListener('wheel',e=>{
  equipar(disponibles[siguiente])
 },{passive:false});
 renderer.domElement.onmousedown=e=>{if(mode!=='run')return;
- if(e.button===0)firing=true;
+ if(e.button===0){
+  audioJuego.reanudar();
+  firing=true;
+  if(cd<=0&&!reload)tiroPendiente=true
+ }
  if(e.button===2)apuntando=true
 };
 onmouseup=e=>{
@@ -1609,7 +1613,8 @@ function update(dt){
  const sacudida=patada*vibracion.value*.0018*(1-.55*enfoque);
  cam.rotation.set(pitch+sacudida,yaw+lado*sacudida*.32,lado*sacudida*.55,'YXZ');actualizarMinimapa(p);mapas.mirar();cd-=dt;hit-=dt;ouch=Math.max(0,ouch-dt);
  if(reload>0){reload=Math.max(0,reload-dt);if(!reload){energy=armaActual.carga;audioJuego.listo()}}
- if(firing&&cd<=0&&!reload)shoot();
+ if((firing||tiroPendiente)&&cd<=0&&!reload)shoot();
+ tiroPendiente=false;
  animarTiro(dt);efectos(dt);
  if(delay>0){delay-=dt;if(delay<=0)spawn()}
  flow(p);let near=Infinity,goal;
