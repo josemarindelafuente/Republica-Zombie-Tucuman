@@ -195,6 +195,104 @@ function construirCiudad(){
   if(txt)cartel(x,altura+.55,.54,a-.05,1.08,txt,fondo,tinta,sub);
   if(tela)toldo(x,altura-.14,a,tela)
  }
+ // 25 de Mayo 22. El salón queda detrás de la línea municipal.
+ function pizzada(x,a){
+  const ambos=[-1,1], hierro=0x232123, madera=0x87472c, vino=0x921e20;
+  const pieza=(t,y,z,an,al,pr,c,g)=>obj(x+t,y,z,an,al,pr,c,g);
+  pared(h,0x543528,10,-3,a,x);
+  pieza(0,5.05,-1.5,a,3.9,3,0x963f26);
+  ladrillo(x,4.12,.012,a,2.85,0xc46c45);
+  for(let y of [4.37,6.76,6.95])pieza(0,y,.055,a,.105,.27,0x643b2d);
+  serie(38,a,t=>pieza(t,6.62,.076,.155,.2,.18,0x98482e));
+  pieza(0,.02,-1.46,a,.1,3.28,0x88654b);
+  for(let s of ambos){
+   pieza(s*(a/2-.23),1.61,-1.32,.46,3.22,3.36,hierro);
+   pieza(s*(a/2-.23),1.54,.39,.33,3.08,.09,madera);
+  }
+  // Barra, estantes y botellas en una sola textura de fondo.
+  pintar(x,1.57,-2.97,a,3.12,'barraPizzada',(c,u,v)=>{
+   c.fillStyle='#321e18';c.fillRect(0,0,u,v);
+   for(let j=0;j<3;j++){
+    const y=123+64*j;
+    for(let i=0;i<55;i++){
+     const t=i*19+3,alto=24+(i*17+j*5)%17;
+     c.fillStyle=['#98622b','#4e512b','#8e3920','#554332','#ceb27e'][(i*i+j+i*j)%5];
+     c.fillRect(t,y-alto,12,alto);c.fillRect(t+4,y-alto-10,4,11);
+     c.fillStyle='#edcf98';c.fillRect(t,y-18,12,11)
+    }
+    c.fillStyle='#b47a4b';c.fillRect(0,y,u,6)
+   }
+   for(let t of [220,804]){
+    c.fillStyle='#ac6941';c.fillRect(t-100,47,200,184);
+    c.fillStyle='#231d19';c.fillRect(t-94,53,188,172);
+    c.fillStyle='#ffe1ad';c.font='italic bold 31px Georgia';c.textAlign='center';
+    c.fillText('La Pizzada',t,94);c.font='18px Georgia';
+    ['Pizzas','Empanadas','Minutas','Cafetería'].forEach((l,i)=>c.fillText(l,t,125+i*25))
+   }
+  },0xffffff,true,1024,320);
+  pieza(0,.57,-2.41,a-.95,1.1,.74,0x502a1c);
+  pieza(0,1.15,-2.41,a-.9,.11,.91,madera);
+  serie(48,a-1,t=>pieza(t,.57,-2,.13,1,.06,madera));
+  serie(5,8.7,t=>{
+   pieza(t,2.71,-1.21,.026,.86,.026,hierro);
+   pieza(t,2.19,-1.21,.44,.23,.44,0xb16032,round);
+   b(p,x+t,2.07,-1.21,.31,.14,.31,0xffdf91,ball,0,luzPizza);
+  });
+  // Paños fijos y puerta doble con tiradores de bronce.
+  for(let s of ambos){
+   for(let t of [.98,2.8,4.62])pieza(s*t,1.55,.02,.105,3.1,.18,hierro);
+   pieza(s*.045,1.27,.02,.075,2.54,.14,hierro);
+   pieza(s*.17,1.21,.18,.038,.62,.048,0xd0a052,round);
+   for(let y of [.94,1.48])pieza(s*.17,y,.11,.04,.04,.17,M);
+   pieza(s*2.8,.21,.04,3.6,.4,.18,hierro);
+   for(let t of [1.88,3.71]){
+    pieza(s*t,.75,-.95,1.23,.083,.78,madera);
+    pieza(s*t,.39,-.95,.12,.72,.12,hierro);
+   }
+  }
+  pieza(0,2.62,.05,a,.075,.18,hierro);
+  pieza(0,1.55,-.085,a-.95,3,.012,0xffffff,cube).material=cristalPizza;
+  // Marquesina con listones, filetes y letras sombreadas.
+  pieza(0,3.76,.24,a,1.22,.56,hierro);
+  pintar(x,3.77,.535,a-.09,1.15,'marcaPizzada',(c,u,v)=>{
+   for(let i=0;i<u;i+=11){
+    c.fillStyle=i%2?'#302829':'#382e2c';c.fillRect(i,0,11,v);
+    c.fillStyle='#191616';c.fillRect(i,0,2,v)
+   }
+   c.textAlign='center';c.textBaseline='middle';
+   c.font='italic bold 104px Georgia';c.shadowBlur=9;c.shadowOffsetY=6;c.shadowColor='#000';
+   c.fillStyle='#fff1ce';c.fillText('La Pizzada',u/2,54,524);
+   c.shadowBlur=c.shadowOffsetY=0;c.font='bold 19px Arial';
+   for(let s of [-1,1]){
+    let t=u/2+s*371;
+    c.fillText(s<0?'P I Z Z E R Í A':'C A F É',t,59);
+    c.fillStyle='#cc4936';for(let y of [35,81])c.fillRect(t-71,y,142,3);
+    c.fillStyle='#fff1ce'
+   }
+  },0xffffff,true,1024,116);
+  pieza(0,4.38,.32,a,.09,.77,hierro);
+  pieza(0,3.14,.94,a,.092,2.04,hierro).rotation.x=.16;
+  pieza(0,2.9,1.94,a,.22,.1,hierro);
+  pieza(0,2.82,1.95,a,.043,.115,vino);
+  for(let t of [-4.64,-1,1,4.64])pieza(t,2.66,.97,.045,.055,2,hierro).rotation.x=-.31;
+  for(let t of [-3.82,-1.91,1.91,3.82]){
+   pieza(t,.75,1.16,.78,.065,.78,madera,round);
+   pieza(t,.39,1.16,.078,.72,.078,hierro,round);
+   pieza(t,.05,1.16,.46,.066,.46,hierro,round);
+   pieza(t,.86,1.16,.13,.15,.075,0xe3d8b9);
+   for(let s of ambos){
+    const q=t+s*.59;
+    pieza(q,.46,1.16,.42,.065,.43,madera);
+    for(let r of ambos){
+     pieza(q-s*.16,.23,1.16+r*.17,.033,.46,.033,hierro);
+     pieza(q+s*.18,.46,1.16+r*.17,.033,.92,.033,hierro);
+    }
+    for(let y of [.7,.84])pieza(q+s*.18,y,1.16,.05,.105,.38,madera)
+   }
+  }
+ }
+ const luzPizza=new T.MeshBasicMaterial();
+ const cristalPizza=new T.MeshBasicMaterial({color:0x7296a2,transparent:true,opacity:.14,depthWrite:false});
  function terraza(x,z,c){
   obj(x,.75,z,.97,.09,.97,c,round);obj(x,.39,z,.093,.73,.093,F);
   for(let s of [-1,1]){
@@ -414,12 +512,12 @@ function construirCiudad(){
    cartel(-w*.372,5.93,.64,3.01,5.85,'i','#e5e2de','#59954d','','italic bold 1em Georgia');
    cartel(1.94,3.89,.91,12.45,1.32,'Ente Tucumán Turismo','#eeebe2','#168788');break;
   case '105290':
-   pared(h,0xcbaf8a);ladrillo(-7.05,4.12,.02,10.23,2.86,0xae5635);
-   tienda(-7.05,10.23,'LA PIZZADA','#302423','#f6e5b8',3,'',0x2a292a);
+   pared(h,0xcbaf8a,13,0,w-10.23,5.115);
+   pizzada(-7.05,10.23);
    tienda(1.21,6.29,'GALILEO','#262427','#ffcb2c',5,'Ó P T I C A');
    tienda(8.24,7.77,'KIOSCO','#683584','#ffcf34',2);
    cartel(8.24,5.06,.36,7.72,1.61,'Energizer','#ba3029','#fff7ed','','italic bold 1em Arial');
-   for(let s of ambos)terraza(-7.15+s*2.6,1.26,W);break;
+   break;
   case 'PH313':
   case 'PH477':
    pared(h,id==='PH313'?0xece6d8:0xb4b2ab);

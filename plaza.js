@@ -20,6 +20,9 @@ function construirPlaza(){
    caminos.push({a,d,ancho})
   }
  }
+ // El sendero sur llega oblicuo al perímetro. Unirlo a la vereda
+ // para que no quede una cuña de pasto entre las dos trazas.
+ const unionSur={x:-51,z:47,ancho:52,fondo:5};
  // Una sola superficie evita solapamientos de mallas en los cruces.
  function trazar(c,margen){
   c.lineCap=c.lineJoin='round';
@@ -32,7 +35,9 @@ function construirPlaza(){
   }
   c.fillRect(-10-margen,-8.2-margen,20+margen*2,17.9+margen*2);
   c.lineWidth=17+margen*2;c.strokeRect(-59,-59,118,118)
+  c.fillRect(unionSur.x,unionSur.z,unionSur.ancho,unionSur.fondo)
  }
+ let detalleVereda;
  const piso=texture(2048,2048,(c,N)=>{
   const unidad=N/119;
   c.fillStyle='#628544';c.fillRect(0,0,N,N);
@@ -44,8 +49,9 @@ function construirPlaza(){
   c.fillStyle=c.strokeStyle='#564a39';trazar(c,.51);
   c.fillStyle=c.strokeStyle='#d3c5ae';trazar(c,.32);
   c.fillStyle=c.strokeStyle='#746b60';trazar(c,.09);
-  const baldosa=document.createElement('canvas');baldosa.width=baldosa.height=256;
+  const baldosa=document.createElement('canvas');baldosa.width=baldosa.height=1024;
   const ctx=baldosa.getContext('2d');
+  ctx.scale(4,4);
   ctx.fillStyle='#827e77';ctx.fillRect(0,0,256,256);
   for(let j=0;j<32;j++)for(let i=-1;i<17;i++){
    ctx.fillStyle=['#bcb9b1','#b4b0a8','#afa99f','#c1bcb2','#c8c2b6'][Math.floor(azar()*5)];
@@ -54,7 +60,18 @@ function construirPlaza(){
   for(let i=0;i<8500;i++){
    ctx.fillStyle=i%2?'#211c191c':'#ffffff31';ctx.fillRect(azar()*256,azar()*256,1,1)
   }
-  const mosaico=c.createPattern(baldosa,'repeat');
+  detalleVereda=new T.CanvasTexture(baldosa);
+  detalleVereda.colorSpace=T.SRGBColorSpace;
+  detalleVereda.wrapS=detalleVereda.wrapT=T.RepeatWrapping;
+  detalleVereda.flipY=false;
+  detalleVereda.anisotropy=8;
+  // Filtrar las juntas antes de reducirlas a la resolución del plano.
+  const miniatura=document.createElement('canvas');
+  miniatura.width=miniatura.height=256;
+  const reduccion=miniatura.getContext('2d');
+  reduccion.imageSmoothingQuality='high';
+  reduccion.drawImage(baldosa,0,0,256,256);
+  const mosaico=c.createPattern(miniatura,'repeat');
   mosaico.setTransform(new DOMMatrix().scale(1/21));
   c.fillStyle=c.strokeStyle=mosaico;trazar(c,0);
   function disco(z,r,color){
@@ -69,10 +86,21 @@ function construirPlaza(){
   c.strokeStyle='#78756d';c.lineWidth=.17;c.strokeRect(-5,-5,10,10)
  });
  piso.anisotropy=8;
- const superficie=new T.Mesh(new T.PlaneGeometry(119,119),new T.MeshLambertMaterial({map:piso}));
+ const materialPiso=new T.MeshLambertMaterial({map:piso});
+ // Repetir el mismo mosaico a escala real sin ampliar el mapa de 119 m.
+ // La transición queda dentro del pavimento y conserva los bordes de los canteros.
+ materialPiso.onBeforeCompile=shader=>{
+  shader.uniforms.vereda={value:detalleVereda};
+  shader.fragmentShader='uniform sampler2D vereda;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   vec2 metros=vec2(vMapUv.x-.5,.5-vMapUv.y)*119.;
+   float borde=smoothstep(50.5,51.5,max(abs(metros.x),abs(metros.y)));
+   diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(vereda,metros*(84./1024.)).rgb,borde);`);
+ };
+ const superficie=new T.Mesh(new T.PlaneGeometry(119,119),materialPiso);
  superficie.rotation.x=-PI/2;superficie.receiveShadow=true;scene.add(superficie);
  function margenVerde(x,z){
   let margen=Math.min(50.5-Math.abs(x),50.5-Math.abs(z),Math.hypot(x,z-fuenteZ)-11.6,Math.hypot(x,z-retretaZ)-11.8,Math.max(Math.abs(x)-10,Math.abs(z-.75)-9));
+  margen=Math.min(margen,Math.max(unionSur.x-x,x-unionSur.x-unionSur.ancho,unionSur.z-z,z-unionSur.z-unionSur.fondo));
   for(const {a,d,ancho} of caminos){
    const u=d.x-a.x,v=d.z-a.z,t=T.MathUtils.clamp(((x-a.x)*u+(z-a.z)*v)/(u*u+v*v),0,1);
    margen=Math.min(margen,Math.hypot(x-a.x-u*t,z-a.z-v*t)-ancho/2)

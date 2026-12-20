@@ -30,16 +30,20 @@ function sign(p,x,y,z,w,h,label,bg='#163437',color='#fff1ce'){
  let o=b(p,x,y,z,w,h,1,0xffffff,new T.PlaneGeometry(),0,new T.MeshBasicMaterial({map:t}));return o
 }
 // Cielo de ceniza
-let sky=new T.Mesh(new T.SphereGeometry(430,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+const direccionSol=new V();
+let sky=new T.Mesh(new T.SphereGeometry(430,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{direccionSol:{value:direccionSol}},vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`varying vec3 v;
+uniform vec3 direccionSol;
 float hash(vec2 p){return fract(sin(dot(p,vec2(13.45,78.233)))*43758.54);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 void main(){vec3 d=normalize(v);vec2 p=d.xz/(max(d.y,0.)+.08)*2.;float n=0.,a=.6;for(int i=0;i<6;i++){n+=noise(p)*a;p=p*2.11+1.2;a*=.52;}
-float s=length(d-normalize(vec3(-.49,.59,1.)));
+float s=length(d-direccionSol);
 vec3 c=mix(vec3(1.,.55,.28),vec3(.12,.19,.24),smoothstep(.04,.85,d.y));
 c=mix(c,vec3(.17,.15,.16),smoothstep(.43,.97,n)*smoothstep(.0,.25,d.y)*.88);
 c+=vec3(1.,.48,.15)*.12/(s+.07)+vec3(1.,.95,.65)*(1.-smoothstep(.052,.055,s));
 gl_FragColor=vec4(c,1.);}`}));scene.add(sky);
+// El disco solar y el halo siguen la dirección opuesta a los rayos de la luz.
+sky.onBeforeRender=()=>direccionSol.subVectors(light.position,light.target.position).normalize();
 let dark=0x22252a,iron=0x32302b,cream=0xecd7b4,stone=0xad9278,red=0x99432b,blue=0x235485;
 let blocks=[];
 const obstaculosBajos=[];
