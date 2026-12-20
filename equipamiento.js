@@ -59,19 +59,38 @@ function construirMejoras(padre){
  }
 
  const rifle=group(padre);
- const nogal=0x854b2c,acero=0x43484c;
- const culata=part(rifle,0,-.071,.194,.13,.154,.34,nogal);
- culata.rotation.x=.19;
- part(rifle,0,-.104,.36,.134,.154,.028,negro).rotation.x=.19;
- part(rifle,0,-.018,-.213,.145,.105,.59,nogal);
- part(rifle,0,.049,-.105,.122,.078,.36,acero);
- barra(rifle,[0,.055,-.27],[0,.055,-.83],.051,acero);
- part(rifle,0,-.109,-.109,.087,.106,.133,negro);
- for(const z of [-.26,-.08])part(rifle,0,.116,z,.05,.07,.048,negro);
- barra(rifle,[0,.16,.02],[0,.16,-.37],.075,negro);
- barra(rifle,[0,.16,-.32],[0,.16,-.42],.108,acero);
- barra(rifle,[0,.16,.018],[0,.16,.025],.068,0x477588);
- for(const z of [-.32,-.46])part(rifle,0,-.01,z,.15,.104,.021,acero);
+ const grafito=0x303945,acero=0x627382,arena=0xb38d5e,goma=0x222630;
+ // Culata calada y carrillera elevada, visibles desde el costado.
+ barra(rifle,[0,-.025,.06],[0,-.025,.35],.09,arena);
+ barra(rifle,[0,-.13,.09],[0,-.14,.34],.045,grafito);
+ part(rifle,0,-.08,.35,.13,.19,.052,goma);
+ part(rifle,0,.019,.235,.117,.052,.16,grafito);
+ part(rifle,0,-.08,.07,.097,.19,.09,arena).rotation.x=-.28;
+ part(rifle,0,-.012,-.23,.147,.113,.55,arena);
+ part(rifle,0,.05,-.116,.125,.079,.36,grafito);
+ barra(rifle,[0,.055,-.27],[0,.055,-.83],.054,acero);
+ barra(rifle,[0,.055,-.745],[0,.055,-.83],.083,grafito);
+ part(rifle,0,-.106,-.109,.094,.135,.13,grafito);
+ for(const lado of [-1,1]){
+  for(const z of [-.30,-.36,-.42,-.48])
+   part(rifle,lado*.074,.003,z,.004,.025,.036,goma);
+ }
+ barra(rifle,[.047,.066,-.035],[.105,.024,.009],.025,acero);
+ part(rifle,.108,.02,.012,.049,.049,.049,grafito,ball);
+ // Ocular, lente y aros de sujeción con perfiles distintos a contraluz.
+ for(const z of [-.25,-.08]){
+  part(rifle,0,.116,z,.07,.075,.042,grafito);
+  barra(rifle,[0,.168,z-.017],[0,.168,z+.017],.104,acero);
+ }
+ barra(rifle,[0,.168,.045],[0,.168,-.37],.081,grafito);
+ barra(rifle,[0,.168,-.32],[0,.168,-.425],.137,grafito);
+ barra(rifle,[0,.168,-.403],[0,.168,-.416],.14,arena);
+ barra(rifle,[0,.168,-.016],[0,.168,.079],.121,goma);
+ barra(rifle,[0,.168,.079],[0,.168,.082],.096,0x255068);
+ aro(rifle,0,.168,.083,.05,.004,acero);
+ part(rifle,0,.167,.084,.042,.057,.002,0x458099,ball);
+ part(rifle,0,.222,-.163,.057,.052,.057,acero,round);
+ part(rifle,0,.248,-.163,.066,.014,.066,goma,round);
 
  const prisma=group(padre);
  empunadura(prisma,negro);
